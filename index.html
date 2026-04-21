@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QDF — Quantum Delivery Framework | 10QBIT Technologies</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070F;--s1:#0D0D1A;--s2:#121220;--s3:#181828;--s4:#1E1E30;
+  --b1:rgba(255,255,255,.06);--b2:rgba(255,255,255,.11);--b3:rgba(255,255,255,.20);
+  --teal:#00DDA8;--td:rgba(0,221,168,.10);--tm:rgba(0,221,168,.20);
+  --blue:#5B9CF6;--bd:rgba(91,156,246,.10);
+  --amber:#F5C842;--ad:rgba(245,200,66,.10);
+  --coral:#FF6B6B;--cd:rgba(255,107,107,.10);
+  --purple:#A78BFA;--pd:rgba(167,139,250,.10);
+  --green:#4ADE80;--gd:rgba(74,222,128,.10);
+  --pink:#F472B6;--pkd:rgba(244,114,182,.10);
+  --t1:#EEEEF5;--t2:rgba(238,238,245,.62);--t3:rgba(238,238,245,.36);--t4:rgba(238,238,245,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.7;overflow-x:hidden}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes lineGrow{from{width:0}to{width:36px}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(0,221,168,.15)}50%{box-shadow:0 0 24px 4px rgba(0,221,168,.12)}}
+@keyframes scanLine{0%{transform:translateY(-100%)}100%{transform:translateY(400%)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.08s}
+.reveal-delay-2{transition-delay:.16s}
+.reveal-delay-3{transition-delay:.24s}
+.reveal-delay-4{transition-delay:.32s}
+.reveal-delay-5{transition-delay:.40s}
+.reveal-delay-6{transition-delay:.48s}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,7,15,.90);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 52px;height:58px;transition:background .3s}
+nav.scrolled{background:rgba(7,7,15,.97)}
+.nb{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--teal)}
+.nl{display:flex;gap:24px;list-style:none}
+.nl a{font-size:10px;letter-spacing:.07em;color:var(--t3);transition:color .2s;text-transform:uppercase;text-decoration:none;position:relative}
+.nl a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--teal);transition:width .2s}
+.nl a:hover{color:var(--t1)}
+.nl a:hover::after{width:100%}
+.ntag{font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);border:1px solid var(--b2);padding:3px 10px;border-radius:4px}
+
+/* ── LAYOUT ── */
+.wrap{max-width:980px;margin:0 auto;padding:0 52px}
+section{padding:92px 0;border-bottom:1px solid var(--b1)}
+section:last-of-type{border-bottom:none}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:58px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 75% 60% at 50% -8%,rgba(0,221,168,.07) 0%,transparent 70%);pointer-events:none}
+.hero-grid{position:absolute;top:0;left:0;right:0;bottom:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,black 0%,transparent 70%)}
+.hero-scan{position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,221,168,.3),transparent);animation:scanLine 8s linear infinite;pointer-events:none}
+
+.eye{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--teal);text-transform:uppercase;margin-bottom:28px;display:flex;align-items:center;gap:14px;animation:fadeUp .8s cubic-bezier(.22,1,.36,1) both}
+.eye::before{content:'';display:block;height:1px;background:var(--teal);animation:lineGrow .8s .2s ease both}
+h1{font-family:'Syne',sans-serif;font-size:clamp(42px,6.2vw,78px);font-weight:800;line-height:.93;letter-spacing:-.03em;margin-bottom:28px;animation:fadeUp .8s .1s cubic-bezier(.22,1,.36,1) both}
+h1 em{font-style:normal;color:var(--teal)}
+.hsub{font-size:17px;color:var(--t2);max-width:580px;margin-bottom:44px;font-weight:300;line-height:1.65;animation:fadeUp .8s .2s cubic-bezier(.22,1,.36,1) both}
+.hmeta{display:flex;gap:36px;flex-wrap:wrap;margin-bottom:44px;animation:fadeUp .8s .3s cubic-bezier(.22,1,.36,1) both}
+.hml{font-size:10px;color:var(--t4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.hmv{font-family:'DM Mono',monospace;font-size:12px;color:var(--t2)}
+.hdiv{width:100%;height:1px;background:var(--b1);margin-bottom:40px;animation:fadeIn .8s .35s ease both}
+.hstats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;animation:fadeUp .8s .4s cubic-bezier(.22,1,.36,1) both}
+.hstat{padding:18px 20px;border:1px solid var(--b2);border-radius:10px;background:var(--s1);transition:border-color .2s,transform .2s}
+.hstat:hover{border-color:rgba(0,221,168,.3);transform:translateY(-2px)}
+.hsn{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--teal)}
+.hsl{font-size:11px;color:var(--t3);margin-top:4px;line-height:1.5}
+
+/* ── SECTION LABELS ── */
+.stag{font-family:'DM Mono',monospace;font-size:10px;color:var(--teal);letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.stag::before{content:'//';color:var(--t4)}
+h2{font-family:'Syne',sans-serif;font-size:clamp(26px,3.8vw,40px);font-weight:700;letter-spacing:-.025em;margin-bottom:12px;line-height:1.1}
+h2 em{font-style:normal;color:var(--teal)}
+.slead{font-size:15px;color:var(--t2);max-width:680px;margin-bottom:48px;font-weight:300;line-height:1.75}
+h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:600;margin-bottom:10px;line-height:1.3}
+h4{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--teal);text-transform:uppercase;margin-bottom:7px}
+
+/* ── CARDS ── */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:24px;transition:border-color .25s,transform .25s}
+.card:hover{border-color:var(--b2);transform:translateY(-2px)}
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.cg4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.c-t{border-color:rgba(0,221,168,.28)!important;background:rgba(0,221,168,.05)!important}
+.c-b{border-color:rgba(91,156,246,.28)!important;background:rgba(91,156,246,.05)!important}
+.c-a{border-color:rgba(245,200,66,.28)!important;background:rgba(245,200,66,.05)!important}
+.c-p{border-color:rgba(167,139,250,.28)!important;background:rgba(167,139,250,.05)!important}
+.c-c{border-color:rgba(255,107,107,.28)!important;background:rgba(255,107,107,.05)!important}
+.c-g{border-color:rgba(74,222,128,.28)!important;background:rgba(74,222,128,.05)!important}
+.c-pk{border-color:rgba(244,114,182,.28)!important;background:rgba(244,114,182,.05)!important}
+
+/* ── BADGES ── */
+.badge{font-family:'DM Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;letter-spacing:.06em;white-space:nowrap;display:inline-block}
+.bt{background:var(--td);color:var(--teal);border:1px solid rgba(0,221,168,.3)}
+.bb{background:var(--bd);color:var(--blue);border:1px solid rgba(91,156,246,.3)}
+.ba{background:var(--ad);color:var(--amber);border:1px solid rgba(245,200,66,.3)}
+.bp{background:var(--pd);color:var(--purple);border:1px solid rgba(167,139,250,.3)}
+.bc{background:var(--cd);color:var(--coral);border:1px solid rgba(255,107,107,.3)}
+.bg-g{background:var(--gd);color:var(--green);border:1px solid rgba(74,222,128,.3)}
+.bpk{background:var(--pkd);color:var(--pink);border:1px solid rgba(244,114,182,.3)}
+
+/* ── TAGS ── */
+.tag{font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid var(--b2);color:var(--t2);background:var(--s2);display:inline-block;transition:border-color .2s,color .2s}
+.tag:hover{border-color:var(--teal);color:var(--teal)}
+.tr{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ── CALLOUTS ── */
+.co{background:var(--td);border:1px solid rgba(0,221,168,.2);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:20px 24px;margin:24px 0}
+.co-a{background:var(--ad);border-color:rgba(245,200,66,.2);border-left-color:var(--amber)}
+.co-b{background:var(--bd);border-color:rgba(91,156,246,.2);border-left-color:var(--blue)}
+.co-w{background:rgba(255,107,107,.06);border-color:rgba(255,107,107,.2);border-left-color:var(--coral)}
+.col{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.co-a .col{color:var(--amber)}.co-b .col{color:var(--blue)}.co-w .col{color:var(--coral)}
+.co p,.co-a p,.co-b p,.co-w p{font-size:13px;color:var(--t2);line-height:1.7}
+
+/* ── PURPOSE SECTION ── */
+.purpose-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--b1);border-radius:12px;overflow:hidden}
+.purpose-cell{padding:28px 32px;border-right:1px solid var(--b1);border-bottom:1px solid var(--b1)}
+.purpose-cell:nth-child(2n){border-right:none}
+.purpose-cell:nth-last-child(-n+2){border-bottom:none}
+.purpose-number{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;color:var(--b2);line-height:1;margin-bottom:12px}
+.purpose-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin-bottom:8px}
+.purpose-desc{font-size:13px;color:var(--t2);line-height:1.7}
+
+/* ── VALUE PROPS ── */
+.vp-row{display:flex;align-items:flex-start;gap:20px;padding:22px 0;border-bottom:1px solid var(--b1)}
+.vp-row:last-child{border-bottom:none}
+.vp-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.vp-body{flex:1}
+.vp-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;margin-bottom:5px}
+.vp-desc{font-size:13px;color:var(--t2);line-height:1.7}
+
+/* ── ROLE CARDS ── */
+.rc{background:var(--s1);border:1px solid var(--b1);border-radius:12px;padding:22px;transition:border-color .25s,transform .2s}
+.rc:hover{border-color:var(--b2);transform:translateY(-2px)}
+.rh{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:10px}
+.rt{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;line-height:1.3}
+.rs{font-size:11px;color:var(--t3);margin-top:3px;font-weight:300}
+.rd{font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.65}
+.rl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--t4);margin-bottom:5px}
+.ai-s{margin-top:12px;padding-top:12px;border-top:1px solid var(--b1)}
+.ai-l{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);margin-bottom:5px;font-family:'DM Mono',monospace}
+.ai-t{font-family:'DM Mono',monospace;font-size:10px;color:var(--t2);line-height:2}
+.role-group-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);padding:16px 0 12px;display:flex;align-items:center;gap:12px}
+.role-group-label::after{content:'';flex:1;height:1px;background:var(--b1)}
+
+/* ── PRINCIPLES ── */
+.prin{display:flex;gap:20px;padding:24px 0;border-bottom:1px solid var(--b1);transition:background .2s}
+.prin:last-child{border-bottom:none}
+.prin:hover{background:rgba(255,255,255,.01)}
+.pn{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--b2);line-height:1;flex-shrink:0;width:64px;text-align:right;transition:color .3s}
+.prin:hover .pn{color:var(--teal)}
+.pb{flex:1;padding-top:3px}
+.pt{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin-bottom:6px}
+.pd{font-size:13px;color:var(--t2);line-height:1.7}
+
+/* ── STREAMS DIAGRAM ── */
+.dtrack-wrap{overflow-x:auto;padding-bottom:8px;margin-bottom:52px}
+.dtrack{min-width:900px;padding:4px}
+.pih-spine{background:var(--td);border:1px solid rgba(0,221,168,.3);border-radius:8px;padding:14px 24px;display:flex;align-items:center;gap:20px;margin-bottom:16px;animation:pulseGlow 4s ease-in-out infinite}
+.pih-spine-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--teal);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.pih-spine-label::before{content:'⬡';font-size:14px}
+.pih-spine-desc{font-size:12px;color:var(--t2)}
+.track-row{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:12px;align-items:start}
+.track-label{display:flex;flex-direction:column;justify-content:center;height:100%;padding:12px 0}
+.track-label-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;line-height:1.2;margin-bottom:4px}
+.track-label-sub{font-size:10px;color:var(--t3);line-height:1.5}
+.track-stages{display:flex;gap:8px;align-items:stretch}
+.ts{flex:1;min-width:0;background:var(--s2);border:1px solid var(--b2);border-radius:8px;padding:12px 10px;cursor:default;transition:all .25s;position:relative;overflow:hidden}
+.ts::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.ts:hover{z-index:2;transform:translateY(-3px);border-color:var(--b3)}
+.ts-code{font-family:'DM Mono',monospace;font-size:9px;color:var(--teal);letter-spacing:.08em;margin-bottom:5px}
+.ts-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;line-height:1.3;margin-bottom:5px}
+.ts-desc{font-size:9px;color:var(--t3);line-height:1.4;margin-bottom:7px}
+.ts-roles{display:flex;flex-wrap:wrap;gap:3px}
+.ts-role{font-size:8px;padding:2px 5px;border-radius:3px;background:var(--s3);border:1px solid var(--b1);color:var(--t3)}
+.track-disc .ts::before,.track-disc .ts:hover{border-top-color:var(--blue);--hover-c:var(--blue)}
+.track-disc .ts-code{color:var(--blue)}
+.track-disc .ts:hover{border-color:rgba(91,156,246,.4);background:rgba(91,156,246,.04)}
+.track-del .ts::before{background:var(--teal)}
+.track-del .ts:hover{border-color:rgba(0,221,168,.4);background:rgba(0,221,168,.04)}
+.track-ops .ts::before{background:var(--amber)}
+.track-ops .ts-code{color:var(--amber)}
+.track-ops .ts:hover{border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.04)}
+.track-strat .ts::before{background:var(--purple)}
+.track-strat .ts-code{color:var(--purple)}
+.track-strat .ts:hover{border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.04)}
+.fb-row{display:grid;grid-template-columns:110px 1fr;gap:12px;margin-top:6px}
+.fb-lines{display:flex;align-items:center;gap:4px;padding:6px 0}
+.fb-line{flex:1;height:1px;background:repeating-linear-gradient(90deg,rgba(0,221,168,.3) 0,rgba(0,221,168,.3) 5px,transparent 5px,transparent 10px)}
+.fb-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--t4);padding:0 10px;white-space:nowrap;letter-spacing:.07em}
+
+/* ── SPRINT RING ── */
+.sprint-ring{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px}
+.sr-item{background:var(--s2);border:1px solid var(--b2);border-radius:8px;padding:16px;transition:border-color .25s,transform .2s}
+.sr-item:hover{border-color:var(--teal);transform:translateY(-2px)}
+.sr-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--teal);margin-bottom:6px}
+.sr-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;margin-bottom:7px}
+.sr-desc{font-size:12px;color:var(--t2);line-height:1.65}
+
+/* ── SPRINT TABLE ── */
+.sprint-grid{display:grid;grid-template-columns:90px 1fr;background:var(--s1);border:1px solid var(--b1);border-radius:12px;overflow:hidden}
+.sg-day{font-family:'DM Mono',monospace;font-size:10px;color:var(--t3);padding:16px 14px;border-bottom:1px solid var(--b1);letter-spacing:.04em;line-height:1.5;background:var(--s2)}
+.sg-item{padding:16px 20px;border-bottom:1px solid var(--b1);font-size:13px;color:var(--t2);line-height:1.65;transition:background .2s}
+.sg-item:hover{background:rgba(255,255,255,.02)}
+.sg-item strong{color:var(--t1);font-weight:500}
+
+/* ── LIFECYCLE DETAIL ── */
+.ld{background:var(--s1);border:1px solid var(--b1);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.ld-h{display:flex;align-items:center;gap:14px;padding:16px 22px;cursor:pointer;user-select:none;transition:background .2s}
+.ld-h:hover{background:var(--s2)}
+.ld-h.open{background:var(--s2);border-bottom:1px solid var(--b1)}
+.ld-code{font-family:'DM Mono',monospace;font-size:10px;color:var(--teal);min-width:36px}
+.ld-h.blue .ld-code{color:var(--blue)}
+.ld-h.amber .ld-code{color:var(--amber)}
+.ld-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:600}
+.ld-goal{font-size:11px;color:var(--t3);margin-left:auto;font-style:italic;text-align:right;max-width:280px}
+.ld-arrow{margin-left:8px;color:var(--t4);transition:transform .3s;flex-shrink:0}
+.ld-h.open .ld-arrow{transform:rotate(180deg)}
+.ld-body{padding:22px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;display:none}
+.ld-body.open{display:grid;animation:fadeUp .35s ease both}
+.ld-col-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--t4);margin-bottom:8px;font-family:'DM Mono',monospace}
+.ld-col li{font-size:12px;color:var(--t2);margin-left:14px;margin-bottom:5px;line-height:1.6}
+
+/* ── PIH BLOCKS ── */
+.pih-b{background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:18px;margin-bottom:10px;transition:border-color .2s}
+.pih-b:hover{border-color:var(--b2)}
+.pih-t{font-family:'DM Mono',monospace;font-size:10px;color:var(--teal);margin-bottom:7px;letter-spacing:.06em}
+.pih-c{font-size:13px;color:var(--t2);line-height:1.7}
+
+/* ── METRICS ── */
+.mt-tier{border:1px solid var(--b1);border-radius:10px;overflow:hidden;margin-bottom:14px;transition:border-color .2s}
+.mt-tier:hover{border-color:var(--b2)}
+.mt-hd{padding:14px 20px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:12px}
+.mt-num{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.mt-bd{padding:16px 20px;font-size:13px;color:var(--t2);line-height:1.7}
+.mt-items{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+
+/* ── PROCESS STEPS ── */
+.pstep{display:flex;gap:18px;margin-bottom:26px}
+.psnum{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--s2);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--teal);transition:background .2s,border-color .2s}
+.pstep:hover .psnum{background:var(--td);border-color:rgba(0,221,168,.4)}
+.psc{flex:1;padding-top:6px}
+.pst{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;margin-bottom:6px}
+.psd{font-size:13px;color:var(--t2);line-height:1.7}
+.pconn{width:1px;height:18px;background:var(--b2);margin-left:18px;margin-bottom:-6px}
+
+/* ── QUALITY GATES ── */
+.qg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--b1);border-radius:12px;overflow:hidden}
+.qg-item{padding:20px;border-right:1px solid var(--b1);position:relative;transition:background .2s}
+.qg-item:last-child{border-right:none}
+.qg-item:hover{background:rgba(255,255,255,.02)}
+.qg-num{font-family:'DM Mono',monospace;font-size:9px;color:var(--teal);margin-bottom:8px;letter-spacing:.1em}
+.qg-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;margin-bottom:8px}
+.qg-desc{font-size:11px;color:var(--t2);line-height:1.65}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--t4);text-align:left;padding:10px 14px;border-bottom:1px solid var(--b2)}
+td{padding:11px 14px;border-bottom:1px solid var(--b1);color:var(--t2);vertical-align:top;line-height:1.6}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.ftable{background:var(--s1);border:1px solid var(--b1);border-radius:12px;overflow:hidden}
+.ftable-h{padding:16px 22px;border-bottom:1px solid var(--b1);font-family:'Syne',sans-serif;font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px}
+
+/* ── TWO COL ── */
+.tcol{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* ── PROGRESS INDICATOR ── */
+.progress-bar{position:fixed;top:58px;left:0;right:0;height:2px;background:var(--b1);z-index:199}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));width:0%;transition:width .1s linear}
+
+/* ── UTILS ── */
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mt32{margin-top:32px}.mt48{margin-top:48px}
+.mb8{margin-bottom:8px}.mb16{margin-bottom:16px}.mb24{margin-bottom:24px}.mb32{margin-bottom:32px}.mb48{margin-bottom:48px}
+.muted{color:var(--t2)}
+hr.div{border:none;border-top:1px solid var(--b1);margin:28px 0}
+.small{font-size:13px}
+
+/* ── FOOTER ── */
+footer{padding:44px 52px;display:flex;align-items:center;justify-content:space-between;background:var(--s1)}
+.fl{font-family:'Syne',sans-serif;font-size:11px;color:var(--t4);letter-spacing:.1em}
+.fr{font-family:'DM Mono',monospace;font-size:10px;color:var(--t4)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:820px){
+  nav{padding:0 20px}.nl{display:none}.wrap{padding:0 20px}
+  .hstats,.cg2,.cg3,.cg4,.tcol,.ld-body.open,.sprint-ring,.qg-grid{grid-template-columns:1fr}
+  .qg-item{border-right:none;border-bottom:1px solid var(--b1)}
+  .qg-item:last-child{border-bottom:none}
+  .track-row,.fb-row{grid-template-columns:80px 1fr}
+  .purpose-grid{grid-template-columns:1fr}
+  .purpose-cell{border-right:none!important}
+  h1{font-size:38px}
+  footer{flex-direction:column;gap:10px;text-align:center}
+  .ntag{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+
+<nav id="nav">
+  <div class="nb">10QBIT TECHNOLOGIES</div>
+  <ul class="nl">
+    <li><a href="#what">What is QDF</a></li>
+    <li><a href="#why">Why QDF</a></li>
+    <li><a href="#principles">Principles</a></li>
+    <li><a href="#streams">Streams</a></li>
+    <li><a href="#roles">Roles</a></li>
+    <li><a href="#discovery">Discovery</a></li>
+    <li><a href="#delivery">Delivery</a></li>
+    <li><a href="#pih">PIH</a></li>
+    <li><a href="#metrics">Metrics</a></li>
+    <li><a href="#handover">Handover</a></li>
+    <li><a href="#jira">Jira</a></li>
+  </ul>
+  <div class="ntag">QDF v1.0 — Chosen Life</div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<div class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-scan"></div>
+  <div class="wrap" style="padding-top:52px;padding-bottom:80px;width:100%;position:relative">
+    <div class="eye">Quantum Delivery Framework — Version 1.0 · First Publication</div>
+    <h1>The Operating System<br>for <em>AI-Native</em><br>Software Delivery.</h1>
+    <p class="hsub">QDF is 10QBIT's proprietary methodology for building software in an AI-dominated world — where Discovery, Delivery, and Operations run simultaneously, every role is AI-augmented, and the team always knows exactly what is being built, why, and what value it delivers.</p>
+
+    <div class="hmeta">
+      <div><div class="hml">Project</div><div class="hmv">Chosen Life — Club Health Physiotherapy</div></div>
+      <div><div class="hml">Client Systems</div><div class="hmv">Cliniko + Physitrack</div></div>
+      <div><div class="hml">Organisation</div><div class="hmv">10QBIT Technologies</div></div>
+      <div><div class="hml">Published</div><div class="hmv">April 2026 · Version 1.0</div></div>
+    </div>
+
+    <div class="hdiv"></div>
+    <div class="hstats">
+      <div class="hstat"><div class="hsn">46%</div><div class="hsl">of all code written today is AI-generated — delivery models must catch up (GitHub 2026)</div></div>
+      <div class="hstat"><div class="hsn">AI ×</div><div class="hsl">AI multiplies what already exists. Strong systems get stronger. Weak ones crack. Structure comes first. (DORA 2025)</div></div>
+      <div class="hstat"><div class="hsn">2 hrs</div><div class="hsl">The QDF standard — any new team member, fully operational, from the PIH alone. No briefings needed.</div></div>
+      <div class="hstat"><div class="hsn">∞</div><div class="hsl">Discovery never stops. It continuously feeds delivery so the team never builds the wrong thing and never waits.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     01 — WHAT IS QDF
+════════════════════════════════════════ -->
+<section id="what">
+<div class="wrap">
+  <div class="stag reveal">01</div>
+  <h2 class="reveal">What is <em>QDF?</em></h2>
+  <p class="slead reveal">QDF — Quantum Delivery Framework — is 10QBIT's internal operating system for software delivery teams working in an AI-first world. It is not a project management tool. It is not a modified version of Scrum. It is a complete, purpose-built methodology that defines how we think, how we organise, how we build, and how we improve — with AI embedded at every level.</p>
+
+  <div class="co reveal">
+    <div class="col">One-line definition</div>
+    <p>QDF is the system that ensures every person on a 10QBIT delivery team — from the Executive Sponsor to the QA Engineer — always understands <strong style="color:var(--t1)">what we are building, why we are building it, what value it delivers, and exactly where it stands</strong> — without needing to ask anyone, attend a meeting, or read through a chain of messages.</p>
+  </div>
+
+  <div class="purpose-grid mt32 reveal">
+    <div class="purpose-cell">
+      <div class="purpose-number">01</div>
+      <div class="purpose-title">A Delivery Methodology</div>
+      <div class="purpose-desc">QDF defines how work flows from idea to production — through structured stages, quality gates, and a cadence of sprint ceremonies that eliminates waste without eliminating discipline. Every stage has a clear goal, defined artefacts, and explicit entry and exit criteria.</div>
+    </div>
+    <div class="purpose-cell">
+      <div class="purpose-number">02</div>
+      <div class="purpose-title">A Role Architecture</div>
+      <div class="purpose-desc">QDF defines 15 roles across 5 layers — strategic, AI scaffolding, delivery orchestration, discovery, and engineering. Every role has a defined domain of ownership and an AI stack. There is no ambiguity about who decides what, who builds what, or who is accountable for what.</div>
+    </div>
+    <div class="purpose-cell">
+      <div class="purpose-number">03</div>
+      <div class="purpose-title">A Knowledge System</div>
+      <div class="purpose-desc">The Project Intelligence Hub (PIH) is QDF's living source of truth — a single AI-searchable system where every artefact, decision, risk, and piece of context is stored, maintained, and accessible to every team member at any time. The PIH is what makes the 2-hour onboarding standard possible.</div>
+    </div>
+    <div class="purpose-cell">
+      <div class="purpose-number">04</div>
+      <div class="purpose-title">An AI Governance Model</div>
+      <div class="purpose-desc">QDF defines exactly how AI is used, reviewed, and governed across every role. Not a suggestion — a standard. AI-generated artefacts are tagged, logged, and reviewed before they become truth. Sensitive patient data from Cliniko and Physitrack never touches external AI APIs. Speed and safety coexist.</div>
+    </div>
+    <div class="purpose-cell">
+      <div class="purpose-number">05</div>
+      <div class="purpose-title">A Continuous Improvement Engine</div>
+      <div class="purpose-desc">QDF is versioned like software. Every sprint produces a "Sprint Flight Recorder" — an AI-generated intelligence report on how the team performed. Retrospectives feed improvements back into the methodology. QDF gets better every sprint, on every project it runs on.</div>
+    </div>
+    <div class="purpose-cell">
+      <div class="purpose-number">06</div>
+      <div class="purpose-title">A Scalable Standard</div>
+      <div class="purpose-desc">QDF is designed to run on Chosen Life today and to scale across every future 10QBIT engagement. The role patterns, PIH structure, sprint model, and AI governance layer are all templated — a new project gets QDF configured and running within two weeks.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     02 — WHY QDF
+════════════════════════════════════════ -->
+<section id="why">
+<div class="wrap">
+  <div class="stag reveal">02</div>
+  <h2 class="reveal">Why <em>QDF?</em><br>The Problem It Solves.</h2>
+  <p class="slead reveal">Traditional methodologies — Scrum, SAFe, Waterfall — were designed for a world that no longer exists. They assume human-speed coding, discovery that finishes before delivery starts, and status that is gathered manually. QDF is built from the ground up for the world we are actually in.</p>
+
+  <div class="cg3 mb48 reveal">
+    <div class="card c-c">
+      <h4>Problem 1 — The AI Gap</h4>
+      <h3>Delivery methods haven't caught up to AI</h3>
+      <p class="muted mt8 small">46% of code is now AI-generated. Requirements can be drafted in minutes. Prototypes are built in hours. Yet most teams still run the same 2-week planning cycles, the same manual standups, and the same status meetings designed for a pre-AI world. QDF closes that gap.</p>
+    </div>
+    <div class="card c-c">
+      <h4>Problem 2 — Context Loss</h4>
+      <h3>Knowledge lives in people's heads, not systems</h3>
+      <p class="muted mt8 small">When a product's original builder hands it over to a team, three things disappear: decisions that were tried and abandoned, intuitions that were never written down, and the AI prompts used to build fast. Without a structured extraction and documentation process, the team rebuilds what already exists or breaks what works.</p>
+    </div>
+    <div class="card c-c">
+      <h4>Problem 3 — The Mini-Waterfall</h4>
+      <h3>Scrum hides a waterfall inside every sprint</h3>
+      <p class="muted mt8 small">In most teams, Discovery finishes before Delivery starts — sprint after sprint. While engineers are building, no one is researching what comes next. While product is discovering, engineers are idle. This is a waterfall disguised as Agile. QDF eliminates it with Continuous Value Streams.</p>
+    </div>
+    <div class="card c-c">
+      <h4>Problem 4 — Role Ambiguity</h4>
+      <h3>Blurring roles without clear lanes breeds conflict</h3>
+      <p class="muted mt8 small">AI is dissolving traditional role boundaries — PMs can prototype, UX leads can ship interfaces, developers own product thinking. This is a strength if managed well and a significant source of team friction if it isn't. QDF defines explicit ownership lanes so every role can be excellent without colliding.</p>
+    </div>
+    <div class="card c-c">
+      <h4>Problem 5 — Manual Admin</h4>
+      <h3>The best people spend too much time on status</h3>
+      <p class="muted mt8 small">Research shows developers lose 6–10 hours per week to organisational overhead — status updates, meeting prep, documentation, and report compilation. On a 10-person team, that's 60–100 hours per week of lost capacity. QDF uses AI to automate this layer entirely, returning those hours to high-value work.</p>
+    </div>
+    <div class="card c-t">
+      <h4>The QDF Answer</h4>
+      <h3>A system designed for the world we're actually in</h3>
+      <p class="muted mt8 small">QDF is the answer to all five problems simultaneously — AI-native by design, structured for context continuity, built for parallel streams, with explicit role clarity, and AI-automated admin from day one. This is not a future aspiration. It is how 10QBIT operates today on Chosen Life.</p>
+    </div>
+  </div>
+
+  <h3 class="mb24 reveal">The Value QDF Delivers — to Every Stakeholder</h3>
+  <div class="card reveal" style="padding:0">
+    <div class="vp-row" style="padding:24px 28px">
+      <div class="vp-icon" style="background:var(--ad)"><span style="font-size:18px">◈</span></div>
+      <div class="vp-body">
+        <div class="vp-title">To the Executive Sponsor (CEO)</div>
+        <div class="vp-desc">A system that preserves the speed and quality of how you built Chosen Life v1 — and scales it across a full team without losing velocity or standard. Weekly one-page intelligence reports generated automatically from live Jira data. No status meetings needed. Full visibility without full involvement. The product vision you set is protected and traceable through every decision the team makes.</div>
+      </div>
+    </div>
+    <div class="vp-row" style="padding:24px 28px">
+      <div class="vp-icon" style="background:var(--td)"><span style="font-size:18px">◈</span></div>
+      <div class="vp-body">
+        <div class="vp-title">To the Client (Club Health / Luis)</div>
+        <div class="vp-desc">Predictable delivery at AI speed. Every sprint ends with something demonstrable — a feature, a prototype, a validated decision — framed in terms of value to Club Health's physiotherapy patients. You are never surprised. You are never given jargon. You see what was built, what it achieves for your patients, and what comes next.</div>
+      </div>
+    </div>
+    <div class="vp-row" style="padding:24px 28px">
+      <div class="vp-icon" style="background:var(--bd)"><span style="font-size:18px">◈</span></div>
+      <div class="vp-body">
+        <div class="vp-title">To the Delivery Team</div>
+        <div class="vp-desc">Clear lanes with no territory fights. AI handles the admin. The PIH means you always know what's happening without attending every meeting. Standups take 5 minutes, not 25. Decisions are documented so they're never re-argued. The system gets smarter every sprint. Your energy goes into building the product — not managing the process.</div>
+      </div>
+    </div>
+    <div class="vp-row" style="padding:24px 28px;border-bottom:none">
+      <div class="vp-icon" style="background:var(--pd)"><span style="font-size:18px">◈</span></div>
+      <div class="vp-body">
+        <div class="vp-title">To 10QBIT as an Organisation</div>
+        <div class="vp-desc">A reusable, versioned delivery methodology that becomes a competitive differentiator. When another agency looks at how 10QBIT runs projects — the Continuous Value Streams model, the PIH, the AI governance layer, the role taxonomy — they should feel immediately behind. QDF is not just how we deliver Chosen Life. It is the standard we set for the industry.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="co-b co mt32 reveal">
+    <div class="col">Why now, on Chosen Life</div>
+    <p>Chosen Life is the first product where QDF is being applied end-to-end. Club Health is a physiotherapy clinic operating on <strong style="color:var(--t1)">Cliniko</strong> (practice management) and <strong style="color:var(--t1)">Physitrack</strong> (patient exercise and engagement). Chosen Life is built to extend and enhance the patient experience beyond those systems. The CEO has already built and demonstrated Version 1 to Luis. QDF is how the full team now takes it from that proof-of-concept to a production-grade product — without losing the vision, the velocity, or the quality standard the CEO set.</p>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     03 — THE WORLD SHIFTED
+════════════════════════════════════════ -->
+<section id="context">
+<div class="wrap">
+  <div class="stag reveal">03</div>
+  <h2 class="reveal">The World Has <em>Shifted.</em><br>QDF Is Built on These Realities.</h2>
+  <p class="slead reveal">Every design decision in QDF traces back to a real shift in how software is built and delivered. These are not trends. They are structural changes that have already happened.</p>
+
+  <div class="cg3 mb48 reveal">
+    <div class="card">
+      <h4>Speed Reality</h4>
+      <h3>Months → Weeks</h3>
+      <p class="muted mt8 small">Development cycles that once took months now compress into weeks with AI. Clients expect delivery at AI speed. Traditional timelines are broken and will not come back. The team that is still running 3-month development cycles is already behind.</p>
+    </div>
+    <div class="card">
+      <h4>Role Reality</h4>
+      <h3>Boundaries Are Dissolving</h3>
+      <p class="muted mt8 small">PMs can vibe-code prototypes. UX leads can ship working interfaces. Developers own product thinking. The traditional role map is dissolving. QDF doesn't fight this — it redesigns roles for it, with clear ownership and AI stacks for each.</p>
+    </div>
+    <div class="card">
+      <h4>The Amplifier Reality</h4>
+      <h3>AI Makes Everything More</h3>
+      <p class="muted mt8 small">The DORA 2025 report is clear: AI is a mirror and multiplier. Strong teams with clear processes get compounding gains. Fragmented teams with weak foundations become more chaotic. Structure comes first. AI amplifies what already exists.</p>
+    </div>
+    <div class="card">
+      <h4>Nature of Software</h4>
+      <h3>Vertical AI Is the Future</h3>
+      <p class="muted mt8 small">Generic SaaS is being displaced. Vertical AI — purpose-built solutions for specific domains — grew 400% year-over-year. Chosen Life sits precisely in this space: AI-augmented health delivery for a specific clinical context. That context shapes every product decision.</p>
+    </div>
+    <div class="card">
+      <h4>Governance Reality</h4>
+      <h3>Humans Own Judgment</h3>
+      <p class="muted mt8 small">AI generates — humans decide. Every AI-assisted artefact carries risk of inaccuracy, bias, or data exposure. For a health product handling patient data, AI governance is not optional. QDF defines exactly where human review is mandatory.</p>
+    </div>
+    <div class="card c-t">
+      <h4>The 10QBIT Response</h4>
+      <h3>Lead, Don't Follow</h3>
+      <p class="muted mt8 small">The CEO built Chosen Life v1 as a single AI-augmented builder. QDF is how a full team matches that velocity — not by copying the individual, but by building the system that distributes that capability across every role with discipline and shared intelligence.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     04 — PRINCIPLES
+════════════════════════════════════════ -->
+<section id="principles">
+<div class="wrap">
+  <div class="stag reveal">04</div>
+  <h2 class="reveal">Eight <em>Operating Principles</em></h2>
+  <p class="slead reveal">These are not values to put on a wall. They are rules of operation. Every team member accepts them. Every process decision in QDF traces back to one of these eight principles.</p>
+
+  <div class="card reveal" style="padding:0">
+    <div class="prin"><div class="pn">01</div><div class="pb"><div class="pt">AI-Native by Default, Human-Led by Design</div><p class="pd">Every role uses AI as a standard part of their workflow. The question is never "should I use AI here?" — it is "how do I use AI here most effectively?" But humans own judgment, risk, and accountability. AI generates. Humans decide. This is the irreducible line.</p></div></div>
+    <div class="prin"><div class="pn">02</div><div class="pb"><div class="pt">Single Project Intelligence Hub — Always Alive</div><p class="pd">All project knowledge lives in one AI-searchable hub. Any team member at any time should be able to read the PIH and fully understand what is being built, why, what stage it is at, and what the next decision is. If they can't — the PIH has failed and that is the Delivery Architect's problem to fix immediately.</p></div></div>
+    <div class="prin"><div class="pn">03</div><div class="pb"><div class="pt">Outcome over Output over Effort</div><p class="pd">We do not track hours. We track shippable outputs tied to product outcomes — patient activation, appointment adherence, health journey completion. For Club Health, every feature must connect to a measurable change in how patients engage with their physiotherapy care. Effort is a cost, not an achievement.</p></div></div>
+    <div class="prin"><div class="pn">04</div><div class="pb"><div class="pt">AI-First Execution, Review-First Mindset</div><p class="pd">Before asking a colleague — ask AI. Before writing from scratch — prompt first. Before estimating manually — use AI. But no AI-generated artefact is accepted without human review at the appropriate level. Speed and rigour are not opposites in QDF — they are managed simultaneously through clear review protocols.</p></div></div>
+    <div class="prin"><div class="pn">05</div><div class="pb"><div class="pt">Explicit Lanes, Collaborative Edges</div><p class="pd">Each role has a clearly defined domain of ownership. Collaboration happens at the edges — and is genuinely welcomed there. The Delivery Architect is the integration point when lanes need arbitration. Zero ambiguity about who decides what means zero energy wasted on territory and politics. Every joule goes into building the product.</p></div></div>
+    <div class="prin"><div class="pn">06</div><div class="pb"><div class="pt">Fast Decisions, Documented Rationale</div><p class="pd">Decisions are made quickly. The reasoning behind every significant decision is logged in the PIH — one sentence or five. It is never re-argued. This protects team velocity and gives the Executive Sponsor and client full visibility into why the product is shaped the way it is — without requiring a meeting to explain it.</p></div></div>
+    <div class="prin"><div class="pn">07</div><div class="pb"><div class="pt">AI-Instrumented Delivery Metrics</div><p class="pd">Delivery metrics — flow, quality, AI adoption — are continuously captured. AI generates the Sprint Flight Recorder narrative from that data every sprint. Status reports are not compiled manually. The system tells us how we are doing. The Delivery Architect acts on that intelligence. Nobody spends 2 hours building a deck to explain something the data already shows.</p></div></div>
+    <div class="prin"><div class="pn">08</div><div class="pb"><div class="pt">Evolvable Playbooks — QDF is a Product</div><p class="pd">QDF is a living methodology, versioned like the software it governs. Every process experiment is logged. Every sprint retrospective generates improvement candidates. The framework evolves — QDF v1.0, v1.1, v2.0 — because AI tooling and delivery patterns will keep changing. We do not freeze our way of working. We iterate it with the same rigour we apply to the product.</p></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     05 — CONTINUOUS VALUE STREAMS
+════════════════════════════════════════ -->
+<section id="streams">
+<div class="wrap">
+  <div class="stag reveal">05</div>
+  <h2 class="reveal">Continuous Value <em>Streams</em></h2>
+  <p class="slead reveal">QDF's operating model runs three parallel streams simultaneously — Discovery shaping future work, Delivery building current work, and Operations monitoring what just shipped. AI powers all three. No stream waits for another to finish. The result is a conveyor belt that never stops moving value toward the client.</p>
+
+  <div class="co-b co reveal mb32">
+    <div class="col">Why this changes everything vs "Scrum with AI sprinkled"</div>
+    <p>In standard Scrum, discovery happens in the gaps between sprints — a mini waterfall disguised as Agile. Teams do a "discovery sprint", then a "build sprint", then realise the discovery was wrong, and do it again. In QDF's Continuous Value Streams model, Discovery and Delivery run on separate but connected tracks simultaneously. When Sprint N is being built, Discovery is shaping N+1 and N+2. When Sprint N ships, Operations immediately analyses its impact and feeds new problems back into Discovery. Nobody waits. Nobody idles. The system is always producing value at every level.</p>
+  </div>
+
+  <div class="dtrack-wrap reveal">
+  <div class="dtrack">
+
+    <div class="pih-spine">
+      <div class="pih-spine-label">⬡ Project Intelligence Hub (PIH)</div>
+      <div class="pih-spine-desc">The single source of truth — flowing beneath all three streams, accessible to all roles, alive at all times. Every artefact from every stage is stored, linked, and AI-indexed here.</div>
+    </div>
+
+    <!-- STRATEGY -->
+    <div class="track-row track-strat">
+      <div class="track-label">
+        <div class="track-label-title" style="color:var(--purple)">Strategy &<br>Outcomes</div>
+        <div class="track-label-sub">EPS · PVL · DA</div>
+      </div>
+      <div class="track-stages">
+        <div class="ts" style="flex:3">
+          <div class="ts-code">S1 — QUARTERLY</div>
+          <div class="ts-title">North-Star & Metric Review</div>
+          <div class="ts-desc">Sets and updates strategic metrics, approves major bets, reviews portfolio vs outcomes. AI tracks whether delivery is moving the right numbers.</div>
+          <div class="ts-roles"><span class="ts-role">Exec Sponsor</span><span class="ts-role">Product Vision Lead</span><span class="ts-role">Delivery Architect</span></div>
+        </div>
+        <div class="ts" style="flex:2">
+          <div class="ts-code">S2 — PER SPRINT</div>
+          <div class="ts-title">Bet Health Check</div>
+          <div class="ts-desc">Did releases move target metrics? AI correlates features to impact. Priorities adjusted based on evidence, not opinion.</div>
+          <div class="ts-roles"><span class="ts-role">EPS</span><span class="ts-role">PVL</span><span class="ts-role">DA</span><span class="ts-role">Data Lead</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:8px"></div>
+
+    <!-- DISCOVERY -->
+    <div class="track-row track-disc">
+      <div class="track-label">
+        <div class="track-label-title" style="color:var(--blue)">Discovery<br>Stream</div>
+        <div class="track-label-sub">PM · BA · UX<br><em style="font-style:normal;color:var(--t4);font-size:9px">Working on N+1 and N+2</em></div>
+      </div>
+      <div class="track-stages">
+        <div class="ts">
+          <div class="ts-code">D0</div>
+          <div class="ts-title">Context Capture & PIH Seeding</div>
+          <div class="ts-desc">Initial context, constraints, and assets captured. AI structures into PIH. Runs once at project start.</div>
+          <div class="ts-roles"><span class="ts-role">DA</span><span class="ts-role">PM/BA</span></div>
+        </div>
+        <div class="ts">
+          <div class="ts-code">D1</div>
+          <div class="ts-title">Problem Intake & Scanning</div>
+          <div class="ts-desc">Continuous. AI clusters feedback, incidents, and data into themes in the Opportunity Map.</div>
+          <div class="ts-roles"><span class="ts-role">PM/BA</span><span class="ts-role">UX</span><span class="ts-role">Data Lead</span></div>
+        </div>
+        <div class="ts">
+          <div class="ts-code">D2</div>
+          <div class="ts-title">Outcome Framing</div>
+          <div class="ts-desc">Weekly. Problems reframed as hypotheses: "If X, we expect Y metric to move from A→B." AI benchmarks impact ranges.</div>
+          <div class="ts-roles"><span class="ts-role">PM/BA</span><span class="ts-role">DA</span></div>
+        </div>
+        <div class="ts">
+          <div class="ts-code">D3</div>
+          <div class="ts-title">Concept & Experiment</div>
+          <div class="ts-desc">AI-assisted rapid prototyping. Min 3 UX variants explored. Experiments designed and run to validate ideas cheaply.</div>
+          <div class="ts-roles"><span class="ts-role">UX</span><span class="ts-role">AI Proto Lead</span><span class="ts-role">PM/BA</span></div>
+        </div>
+        <div class="ts">
+          <div class="ts-code">D4</div>
+          <div class="ts-title">Validation & Graduation</div>
+          <div class="ts-desc">AI classifies: kill / pivot / promote. Only promoted ideas enter delivery shaping. Evidence recorded in PIH.</div>
+          <div class="ts-roles"><span class="ts-role">PM/BA</span><span class="ts-role">EPS</span><span class="ts-role">UX</span></div>
+        </div>
+        <div class="ts">
+          <div class="ts-code">D5</div>
+          <div class="ts-title">Delivery-Ready Shaping</div>
+          <div class="ts-desc">Just-in-time. AI drafts epics, stories, and acceptance criteria. Tech and QA add architecture and testability notes. Stories enter "Ready" backlog.</div>
+          <div class="ts-roles"><span class="ts-role">PM/BA</span><span class="ts-role">UX</span><span class="ts-role">Tech Lead</span><span class="ts-role">QA</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:8px"></div>
+
+    <!-- DELIVERY -->
+    <div class="track-row track-del">
+      <div class="track-label">
+        <div class="track-label-title" style="color:var(--teal)">Delivery<br>Stream</div>
+        <div class="track-label-sub">Tech Lead · Devs · QA · DevOps<br><em style="font-style:normal;color:var(--t4);font-size:9px">Building Sprint N</em></div>
+      </div>
+      <div class="track-stages">
+        <div class="ts">
+          <div class="ts-code">L0</div>
+          <div class="ts-title">Foundation & Hardening</div>
+          <div class="ts-desc">Once per product. AI scaffold created by AI Proto Lead. Tech Lead hardens into production standards. CI/CD and monitoring established.</div>
+          <div class="ts-roles"><span class="ts-role">AI Proto Lead</span><span class="ts-role">Tech Lead</span><span class="ts-role">UX</span></div>
+        </div>
+        <div class="ts">
+          <div class="ts-code">L1</div>
+          <div class="ts-title">Iteration Planning</div>
+          <div class="ts-desc">AI proposes sprint scope from ready backlog. Sprint goal framed as outcomes, not output. Risks and dependencies confirmed.</div>
+          <div class="ts-roles"><span class="ts-role">DA</span><span class="ts-role">PM/BA</span><span class="ts-role">Tech Lead</span></div>
+        </div>
+        <div class="ts" style="flex:3">
+          <div class="ts-code">L2 — SPRINT MICRO-CYCLE (REPEATING)</div>
+          <div class="ts-title">AI Daily Flow → Refine → Build → Test → Demo → Retro</div>
+          <div class="ts-desc">AI overnight summary of Jira+Git+CI/CD. Async standup. Just-in-time refinement. AI-augmented build. AI-augmented QA. Demo with value narrative. Sprint Flight Recorder drives retro. QDF updated.</div>
+          <div class="ts-roles"><span class="ts-role">All delivery roles</span><span class="ts-role">DA</span><span class="ts-role">PM/BA</span></div>
+        </div>
+        <div class="ts">
+          <div class="ts-code">L3</div>
+          <div class="ts-title">Release & Rollout</div>
+          <div class="ts-desc">Feature flags, canary deployments. AI-generated release notes from Git. DevOps owns pipeline. Deployment record in PIH.</div>
+          <div class="ts-roles"><span class="ts-role">DevOps</span><span class="ts-role">QA</span><span class="ts-role">DA</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:8px"></div>
+
+    <!-- OPERATIONS -->
+    <div class="track-row track-ops">
+      <div class="track-label">
+        <div class="track-label-title" style="color:var(--amber)">Operations &<br>Learning</div>
+        <div class="track-label-sub">DevOps · Data · DA<br><em style="font-style:normal;color:var(--t4);font-size:9px">Monitoring Sprint N−1</em></div>
+      </div>
+      <div class="track-stages">
+        <div class="ts" style="border-top-color:var(--amber)">
+          <div class="ts-code">O1</div>
+          <div class="ts-title">Monitoring & Anomaly Detection</div>
+          <div class="ts-desc">AI watches metrics, error logs, patient engagement data. Incidents automatically spawn new Discovery opportunities in D1.</div>
+          <div class="ts-roles"><span class="ts-role">DevOps</span><span class="ts-role">Data Lead</span><span class="ts-role">QA</span></div>
+        </div>
+        <div class="ts" style="border-top-color:var(--amber)">
+          <div class="ts-code">O2</div>
+          <div class="ts-title">Outcome Review</div>
+          <div class="ts-desc">Did releases move the target metrics for Club Health patients? AI correlates features to impact. Next bets adjusted by evidence.</div>
+          <div class="ts-roles"><span class="ts-role">PM/BA</span><span class="ts-role">Data Lead</span><span class="ts-role">DA</span></div>
+        </div>
+        <div class="ts" style="border-top-color:var(--amber)">
+          <div class="ts-code">O3</div>
+          <div class="ts-title">Method Evolution</div>
+          <div class="ts-desc">Patterns from Chosen Life analysed. QDF version updated. New norms and templates rolled into PIH and onboarding. QDF improves itself.</div>
+          <div class="ts-roles"><span class="ts-role">DA</span><span class="ts-role">All roles</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fb-row" style="margin-top:8px">
+      <div style="font-size:9px;color:var(--t4);padding-top:12px">Feedback loop</div>
+      <div class="fb-lines">
+        <div class="fb-line"></div>
+        <div class="fb-label">O1 and O2 feed new problems and data back into D1 — the loop never closes, it only accelerates</div>
+        <div class="fb-line"></div>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+  <!-- SPRINT MICRO-CYCLE -->
+  <h3 class="mb24 reveal">Inside the Sprint — The L2 Micro-Cycle</h3>
+  <div class="sprint-ring reveal">
+    <div class="sr-item"><div class="sr-num">L2.1 — DAILY</div><div class="sr-title">AI-Driven Daily Intelligence</div><div class="sr-desc">Overnight, AI summarises Jira, Git, and CI/CD into a plain-language status — what moved, what's blocked, where risk is building. The team reviews this summary and discusses only decisions and unblockers. No status readouts in standup. No meeting for information that a system already has.</div></div>
+    <div class="sr-item"><div class="sr-num">L2.2 — CONTINUOUS</div><div class="sr-title">Just-in-Time Refinement</div><div class="sr-desc">PM/BA and UX refine details for stories later in the sprint, using AI for copy, edge cases, and corner flows. Tech and QA add architecture and testability notes. Upcoming work stays aligned with Discovery while developers are building current items. No waiting for a refinement session.</div></div>
+    <div class="sr-item"><div class="sr-num">L2.3 — BUILD</div><div class="sr-title">AI-Augmented Implementation</div><div class="sr-desc">Developers use AI coding agents as first-pass implementers. Human judgment focuses on business rules, edge cases, and architecture. AI writes initial tests and documentation. Engineers correct, extend, and own the output. The AI-assisted commit percentage is tracked per sprint.</div></div>
+    <div class="sr-item"><div class="sr-num">L2.4 — TEST</div><div class="sr-title">AI-Augmented Testing</div><div class="sr-desc">AI generates missing test cases from stories and recent bugs. CI/CD runs tests and static analysis continuously. AI clusters failing tests and highlights likely root causes. QA focuses human effort on high-risk scenarios and overall test strategy — not writing boilerplate test scripts.</div></div>
+    <div class="sr-item"><div class="sr-num">L2.5 — SPRINT END</div><div class="sr-title">Demo & Client Review</div><div class="sr-desc">AI composes demo scripts and release notes from shipped items. PM/BA frames the story in terms of value to Club Health patients. Delivery Architect orchestrates. Client feedback flows directly into the Discovery Opportunity Map — not a backlog black hole where it gets lost.</div></div>
+    <div class="sr-item" style="border-color:rgba(0,221,168,.25);background:rgba(0,221,168,.04)"><div class="sr-num" style="color:var(--teal)">L2.6 — RETRO</div><div class="sr-title">Sprint Flight Recorder + QDF Evolution</div><div class="sr-desc">AI produces the Sprint Flight Recorder — flow metrics, defect trends, scope churn, AI-usage statistics, carry-over analysis. The team reviews the evidence and identifies what to change. QDF practices are updated as minor version changes. The methodology gets smarter every single sprint.</div></div>
+  </div>
+
+  <!-- SPRINT CALENDAR -->
+  <h3 class="mb16 reveal">The Two-Week Sprint Calendar</h3>
+  <div class="sprint-grid reveal">
+    <div class="sg-day">MON W1</div>
+    <div class="sg-item"><strong>Sprint Kickoff — 45 minutes max.</strong> Delivery Architect runs. AI has pre-generated a draft sprint scope from the ready backlog. PM/BA states the sprint goal in outcome terms — "increase exercise journey completion by X%" rather than "build feature Y." Tech Lead confirms technical feasibility. Experience Lead confirms design readiness for Week 2 build. PIH updated before end of day. <span class="badge bt">PIH updated</span></div>
+    <div class="sg-day">DAILY</div>
+    <div class="sg-item"><strong>AI Async Standup — under 5 minutes per person.</strong> Each role uses Claude to write their update using the prompt: <em style="color:var(--teal)">"I'm a [Role] on Chosen Life. Yesterday: [notes]. Today: [task]. Blockers: [if any]. Write a clean 3-bullet standup update."</em> Posted to the team channel. Delivery Architect reviews asynchronously. No sync meeting. No 20-minute standup that should have been a message. <span class="badge bb">Async only</span></div>
+    <div class="sg-day">ONGOING W1</div>
+    <div class="sg-item"><strong>Discovery Stream continues in parallel.</strong> PM/BA and Experience Lead are researching, prototyping, and shaping N+1 and N+2 work while developers build Sprint N. This is not separate "discovery sprints" — it is a continuous, always-on stream happening alongside delivery. The team is never idle waiting for another phase to finish.</div>
+    <div class="sg-day">FRI W1</div>
+    <div class="sg-item"><strong>Design Gate Review — 30 minutes.</strong> Experience Lead presents design progress for Sprint N items. PM reviews against acceptance criteria alignment. Delivery Architect confirms the design-to-dev handoff is clean for Week 2. Design Gate checklist signed and logged in PIH. If any item fails this gate, it does not proceed to build. <span class="badge bp">Design Gate</span></div>
+    <div class="sg-day">MON–WED W2</div>
+    <div class="sg-item"><strong>Build Week — full execution mode.</strong> Developers and QA in flow. PM/BA on a 2-hour SLA for clarifications — any question that would stop a developer gets answered within 2 hours, async. Experience Lead on standby for design decisions without requiring a meeting. Operations Stream is monitoring Sprint N−1 live metrics and feeding anomalies into the Opportunity Map. <span class="badge bc">BUILD</span></div>
+    <div class="sg-day">THU W2</div>
+    <div class="sg-item"><strong>QA Gate and Demo Preparation.</strong> QA completes the full AI-generated and human-curated regression pack. All critical and high-priority bugs resolved. Tech Lead signs off on release readiness. Delivery Architect does a final walkthrough. PM prepares the "what we built and why it matters for Club Health patients" narrative. Google Meet recorded and archived.</div>
+    <div class="sg-day">FRI W2</div>
+    <div class="sg-item"><strong>Sprint Review + Retrospective — 60 minutes on Google Meet.</strong> Demo to the Executive Sponsor and Luis (when relevant). AI Sprint Flight Recorder presented to the team. What accelerated us? What slowed us? What AI prompt gets shared with the team? PIH updated. Next sprint seeded from Discovery's ready backlog. QDF version notes updated if changes are made. <span class="badge bt">CLOSE + EVOLVE</span></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     06 — ROLES
+════════════════════════════════════════ -->
+<section id="roles">
+<div class="wrap">
+  <div class="stag reveal">06</div>
+  <h2 class="reveal">Complete Role <em>Taxonomy</em></h2>
+  <p class="slead reveal">QDF defines 15 roles across five layers — from strategic direction to technical execution and governance. Not all roles are needed at full scale on every project. The mapping table shows which roles Chosen Life uses now and how they scale. Every role is defined by function, every role has an AI stack, and every role has a clearly bounded domain of ownership. Clarity of ownership is not hierarchy — it is the thing that eliminates friction so every person can be excellent without stepping on someone else.</p>
+
+  <!-- LAYER 1 -->
+  <div class="role-group-label reveal">Layer 1 — Strategic & Product Intent</div>
+  <div class="cg3 mb24 reveal">
+    <div class="rc" style="border-color:rgba(245,200,66,.3);background:rgba(245,200,66,.04)">
+      <div class="rh"><div><div class="rt">Executive Product Sponsor</div><div class="rs">EPS — Ultimate accountability & vision</div></div><span class="badge ba">STRATEGIC</span></div>
+      <p class="rd">The senior business leader ultimately accountable for the product's outcomes and alignment to company strategy. Sets the vision, approves major bets, defines the acceptable risk envelope, and makes go/no-go decisions on pivots. Consumes AI-generated portfolio summaries and weekly one-pagers rather than attending operational meetings. Escalation point for decisions that exceed the Delivery Architect's scope.</p>
+      <div class="ai-s"><div class="ai-l">On Chosen Life</div><div class="ai-t">Role held by CEO of 10QBIT.<br>Claude — strategic scenario analysis, condensed PIH summaries.</div></div>
+    </div>
+    <div class="rc" style="border-color:rgba(245,200,66,.3);background:rgba(245,200,66,.04)">
+      <div class="rh"><div><div class="rt">Product Vision Lead</div><div class="rs">PVL — Product narrative & direction</div></div><span class="badge ba">STRATEGIC</span></div>
+      <p class="rd">Owns the product's conceptual direction on behalf of the EPS. Maintains the living product vision in the PIH — north-star metrics, value propositions, key constraints. Aligns Discovery and Delivery streams around a single coherent vision, especially when multiple work streams are running in parallel. Uses AI to explore problem spaces, map competitive landscapes, and draft product narratives.</p>
+      <div class="ai-s"><div class="ai-l">On Chosen Life</div><div class="ai-t">Initially combined with EPS (CEO). Can transition to a senior PM as the team scales and the CEO steps further into a pure strategic role.</div></div>
+    </div>
+    <div class="rc" style="border-color:rgba(245,200,66,.3);background:rgba(245,200,66,.04)">
+      <div class="rh"><div><div class="rt">Business Owner / Client</div><div class="rs">Domain context & success definition</div></div><span class="badge ba">STRATEGIC</span></div>
+      <p class="rd">Represents the client's business side — domain expertise, business rules, regulatory constraints, and the definition of success from the client's perspective. Participates in discovery sessions, reviews prototypes, and signs off on value hypotheses. Uses AI to interpret internal business data and articulate requirements clearly to the delivery team.</p>
+      <div class="ai-s"><div class="ai-l">On Chosen Life</div><div class="ai-t">Luis — Club Health Physiotherapy.<br>Domain: Cliniko (practice management) + Physitrack (patient engagement).</div></div>
+    </div>
+  </div>
+
+  <!-- LAYER 2 -->
+  <div class="role-group-label reveal">Layer 2 — AI Prototyping & Scaffolding</div>
+  <div class="cg2 mb24 reveal">
+    <div class="rc" style="border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.04)">
+      <div class="rh"><div><div class="rt">AI Prototyping Lead</div><div class="rs">APL — Rapid scaffold & prototype builder</div></div><span class="badge bp">AI BUILD</span></div>
+      <p class="rd">Rapidly converts product ideas into working prototypes and technical scaffolds using AI coding and design tools. Generates initial codebases, service architectures, and UX shells. Documents every architectural decision, limitation, and shortcut taken in the prototype — logged in the PIH AI Work Journal so the Technical Architect can evaluate and harden them. Seeds the AI Work Journal with the prompts and patterns used so the whole team benefits.</p>
+      <div class="rl mb8">Primary AI Tools</div>
+      <div class="tr mb12"><span class="tag">Claude Code</span><span class="tag">Cursor</span><span class="tag">v0.dev</span><span class="tag">GitHub Copilot</span><span class="tag">Figma AI</span></div>
+      <div class="ai-s"><div class="ai-l">On Chosen Life</div><div class="ai-t">Initially the CEO. Evolves to a senior engineer or specialist "AI Solution Prototyper" as the team and product mature.</div></div>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">AI Workflow Engineer</div><div class="rs">Cross-product — AI toolchain design & governance</div></div><span class="badge bp">AI OPS</span></div>
+      <p class="rd">Designs and maintains the AI toolchains that all QDF roles use. Selects and configures AI tools for coding, testing, documentation, and project intelligence. Defines standard prompts, context windows, and role-specific playbooks — shared in the PIH AI Work Journal so every team member benefits from collective AI learnings. Monitors AI performance and drift, introduces new agentic capabilities, and ensures responsible AI usage in collaboration with the Security and Compliance roles.</p>
+      <div class="ai-s"><div class="ai-l">On Chosen Life</div><div class="ai-t">Optional at current scale. Delivery Architect absorbs this function initially. Becomes dedicated as 10QBIT scales across multiple simultaneous products.</div></div>
+    </div>
+  </div>
+
+  <!-- LAYER 3 -->
+  <div class="role-group-label reveal">Layer 3 — Delivery & Orchestration</div>
+  <div class="cg2 mb24 reveal">
+    <div class="rc" style="border-color:rgba(0,221,168,.35);background:rgba(0,221,168,.04)">
+      <div class="rh"><div><div class="rt">Delivery Architect</div><div class="rs">DA — Delivery engine, PIH health & team coherence</div></div><span class="badge bt">LEAD</span></div>
+      <p class="rd">The integration layer of the entire delivery system. Not a coordinator — a delivery system designer who continuously architects and refines the process, ceremonies, and metrics for each project. Owns the delivery engine (cadence, risk, flow), PIH health, all communication with the Executive Sponsor and client, and QDF evolution. Arbitration point when role lanes collide. Uses AI project intelligence to generate status narratives, risk heatmaps, and delivery scenario models.</p>
+      <div class="rl mb8">Owns</div>
+      <div class="tr mb12"><span class="tag">Sprint cadence</span><span class="tag">PIH health</span><span class="tag">Risk management</span><span class="tag">EPS &amp; client comms</span><span class="tag">Scope decisions</span><span class="tag">Release approvals</span><span class="tag">QDF evolution</span></div>
+      <div class="ai-s"><div class="ai-l">AI Stack</div><div class="ai-t">Claude — risk heatmaps, status narratives, decision docs<br>Jira AI / Rovo — sprint health intelligence and analytics<br>Google Meet — all ceremony recordings and auto-transcripts<br>Notion AI — PIH management and AI-generated summaries</div></div>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">Agentic Product Lead</div><div class="rs">Emerging pattern — AI-orchestrated product function</div></div><span class="badge bt">ORCHESTRATION</span></div>
+      <p class="rd">An emerging role pattern that orchestrates AI agents across the product lifecycle — configuring and sequencing agents for research, backlog generation, estimation, and stakeholder reporting. Owns end-to-end product lifecycle from problem discovery through to stakeholder communication. In QDF, the Product Manager and BA are expected to increasingly operate in this mode as AI agent tooling matures. It is not a new hire — it is a capability trajectory for existing product roles.</p>
+      <div class="ai-s"><div class="ai-l">On Chosen Life</div><div class="ai-t">The direction PM and BA roles evolve toward. The AI Workflow Engineer supports the transition with templates, playbooks, and tooling.</div></div>
+    </div>
+  </div>
+
+  <!-- LAYER 4 -->
+  <div class="role-group-label reveal">Layer 4 — Discovery, Product & Experience</div>
+  <div class="cg2 mb24 reveal">
+    <div class="rc">
+      <div class="rh"><div><div class="rt">Product Manager</div><div class="rs">Product outcomes, roadmap & backlog</div></div><span class="badge bb">PRODUCT</span></div>
+      <p class="rd">Owns product outcomes, roadmap, and backlog priorities. Leads the Discovery Stream — problem framing, hypothesis definition, experiment design, and outcome measurement. Maintains the roadmap in the PIH. Uses AI for research synthesis, competitive analysis, impact modelling, PRD drafting, and release notes. Every epic must have an AI-assisted PRD draft and impact analysis before it enters the sprint.</p>
+      <div class="rl mb8">Does NOT own</div>
+      <div class="tr mb12"><span class="tag" style="border-color:rgba(255,107,107,.3);color:var(--coral)">UI decisions</span><span class="tag" style="border-color:rgba(255,107,107,.3);color:var(--coral)">Sprint pacing</span><span class="tag" style="border-color:rgba(255,107,107,.3);color:var(--coral)">Tech architecture</span></div>
+      <div class="co" style="margin:12px 0 0"><div class="col">No-PM Fallback Pattern</div><p>When no PM is assigned, the Lead BA acts as Product Facilitator — managing the backlog, leading discovery, and acting as the primary contact for the Business Owner on scope and trade-off decisions. The Delivery Architect explicitly allocates time and decision rights for this expanded BA role and documents it in the PIH.</p></div>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">Business Analyst / Product Analyst</div><div class="rs">Bridge — Business intent & implementable requirements</div></div><span class="badge ba">ANALYSIS</span></div>
+      <p class="rd">The bridge between business intent and what can actually be built. Captures and structures requirements from Business Owners, PM, and end users. Creates user stories, acceptance criteria, and domain models. Maintains traceability between requirements, tests, and releases. Facilitates discovery workshops and stakeholder sessions. First-pass structured specs are always AI-generated from conversations and transcripts — the BA's job is to review, correct, and enrich, never to start from blank.</p>
+      <div class="rl mb8">Owns</div>
+      <div class="tr mb12"><span class="tag">Requirements clarity</span><span class="tag">Process mapping</span><span class="tag">User stories</span><span class="tag">Acceptance criteria</span><span class="tag">Traceability</span><span class="tag">Gap analysis</span><span class="tag">Workshop facilitation</span></div>
+      <div class="ai-s"><div class="ai-l">AI Stack</div><div class="ai-t">Claude — requirements drafting from transcripts and notes<br>Miro AI — process flow and patient journey mapping<br>Notion AI — structured documentation and templates<br>Google Meet — auto-transcripts from all stakeholder sessions</div></div>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">Experience Lead (UI/UX)</div><div class="rs">Product experience, design system & UX strategy</div></div><span class="badge bp">DESIGN</span></div>
+      <p class="rd">Owns the product experience end to end — user experience quality, design system coherence, and interaction patterns. Leads design discovery — user journeys, information architecture, wireframes, and prototypes. Works closely with PM/BA in the Discovery Stream to ensure desirability and usability are validated before any story enters delivery. For all key flows, explores a minimum of three AI-generated variants before committing to a direction — the rationale for the chosen design is always summarised in the PIH.</p>
+      <div class="ai-s"><div class="ai-l">AI Stack</div><div class="ai-t">Figma AI — design acceleration, component generation, auto-layout<br>Galileo AI / Uizard — rapid wireframing and layout variants<br>Claude — UX copy, microcopy, flow narratives, error states<br>Midjourney / Ideogram — visual direction and brand references</div></div>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">Data & Insights Lead</div><div class="rs">Metrics, instrumentation & product analytics</div></div><span class="badge bg-g">DATA</span></div>
+      <p class="rd">Owns metrics instrumentation and outcome analysis. Defines tracking plans, events, and dashboards that support the QDF three-layer metric system. Analyses behavioural data and experiment results — feeding insights back into the Discovery Stream. Runs the Operations Stream's O1 and O2 stages. Uses AI for anomaly detection, user segmentation, and opportunity identification from data patterns. On smaller projects, this role is absorbed by the PM or BA.</p>
+      <div class="ai-s"><div class="ai-l">On Chosen Life</div><div class="ai-t">Fractional at current scale. Primary data sources: Cliniko and Physitrack engagement data. Absorbed by PM/BA initially — escalates to a dedicated role as the product grows.</div></div>
+    </div>
+  </div>
+
+  <!-- LAYER 5 -->
+  <div class="role-group-label reveal">Layer 5 — Engineering, QA, Platform & Governance</div>
+  <div class="cg2 mb24 reveal">
+    <div class="rc">
+      <div class="rh"><div><div class="rt">Technical Architect / Lead Engineer</div><div class="rs">Architecture, quality & critical technical decisions</div></div><span class="badge bc">BUILD</span></div>
+      <p class="rd">Owns system architecture, critical technical decisions, and non-functional quality — performance, scalability, security, and reliability. Reviews and hardens scaffolding created by the AI Prototyping Lead, transforming prototype decisions into production-grade architecture. Defines system boundaries, integrations, and security patterns. Guides developers on implementation choices and resolves technical conflicts. Uses AI to evaluate architecture options, generate diagrams, and support code review at scale.</p>
+      <div class="ai-s"><div class="ai-l">AI Stack</div><div class="ai-t">Claude Code / Cursor — AI-assisted architecture exploration and review<br>GitHub Copilot — code review support and refactoring suggestions<br>AI for technical documentation, ADR drafting, and diagram generation</div></div>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">AI-Augmented Software Engineers</div><div class="rs">Implementation quality & feature delivery</div></div><span class="badge bc">BUILD</span></div>
+      <p class="rd">Implement features as AI-augmented builders. Use AI coding tools to generate and refactor code — human effort and judgment focused on design decisions, business rule implementation, and edge cases. Collaborate with the Discovery Stream during feasibility assessments and technical spikes. Maintain code quality including tests, documentation, and adherence to the Technical Architect's decisions. The AI-assisted commit percentage is tracked per sprint as part of the AI adoption metrics.</p>
+      <div class="ai-s"><div class="ai-l">AI Stack</div><div class="ai-t">Claude Code / Cursor / GitHub Copilot — primary daily build tools<br>AI for inline documentation, test generation, and refactoring<br>Snyk AI — automated security scanning in the CI pipeline</div></div>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">QA Lead / Agentic QA Engineer</div><div class="rs">Test strategy, automation coverage & release quality</div></div><span class="badge bc">QUALITY</span></div>
+      <p class="rd">Owns test strategy, automation coverage goals, and release quality. Designs risk-based test strategies that prioritise human effort on the highest-risk scenarios. Uses AI to generate test cases and maintain regression packs — freeing QA to think about quality as a system property, not a list of scripts. Validates AI-generated tests to ensure they cover critical patient-facing flows. Signs off on every release — decision logged in PIH in writing.</p>
+      <div class="ai-s"><div class="ai-l">AI Stack</div><div class="ai-t">Playwright AI / Testim — test automation generation and maintenance<br>AI test case generation directly from Jira user stories and ACs<br>Bug clustering and root cause analysis from defect patterns</div></div>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">DevOps / Platform Engineer</div><div class="rs">CI/CD pipelines, infrastructure & reliability</div></div><span class="badge bc">PLATFORM</span></div>
+      <p class="rd">Owns CI/CD pipelines, infrastructure, and operational reliability. Sets up and maintains automated build, test, and deployment pipelines. Integrates AI-driven code quality and security analysis into CI so quality is enforced continuously, not just at review time. Enables feature flags and progressive rollout strategies to support safe experimentation. Provides the monitoring infrastructure that powers the Operations Stream's O1 stage.</p>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">Security & Compliance Lead</div><div class="rs">Shared governance — risk, privacy & regulatory</div></div><span class="badge bpk">GOVERNANCE</span></div>
+      <p class="rd">Ensures security, privacy, and regulatory constraints are reflected in requirements, design, and implementation. For Chosen Life — a health product — this role is critical: patient data from Cliniko and Physitrack carries specific data handling obligations. Reviews AI usage patterns for compliance with data handling policies. Shared across projects but must be explicitly named on every QDF project.</p>
+    </div>
+    <div class="rc">
+      <div class="rh"><div><div class="rt">Responsible AI / Data Protection Owner</div><div class="rs">Shared governance — AI ethics & data safety</div></div><span class="badge bpk">GOVERNANCE</span></div>
+      <p class="rd">Defines policies for the use of external AI providers and training data. Oversees risk assessments for AI features in the product and AI usage in the delivery process. For Chosen Life, this role enforces the rule that patient data from Cliniko and Physitrack never reaches external AI APIs and that any AI-assisted clinical suggestions are handled with appropriate oversight and safeguards. Shared across projects but decisions are logged per project in the PIH.</p>
+    </div>
+  </div>
+
+  <!-- SCALE TABLE -->
+  <h3 class="mb24 mt32 reveal">Role Patterns by Project Scale</h3>
+  <div class="ftable reveal">
+    <table>
+      <thead><tr><th>Role</th><th>Small / Early Stage</th><th>Medium — Chosen Life Now</th><th>Large / Multi-Squad</th></tr></thead>
+      <tbody>
+        <tr><td>Exec Sponsor + PVL</td><td>Same person</td><td>Same person (CEO)</td><td>Separate dedicated roles</td></tr>
+        <tr><td>Product Manager</td><td>BA acts as Product Facilitator</td><td>Dedicated PM</td><td>PM per product stream</td></tr>
+        <tr><td>Business Analyst</td><td>Combined with PM function</td><td>Dedicated BA</td><td>BA per squad</td></tr>
+        <tr><td>AI Prototyping Lead</td><td>Senior engineer or CEO</td><td>CEO initially → senior engineer</td><td>Dedicated APL per product</td></tr>
+        <tr><td>AI Workflow Engineer</td><td>Absorbed by Delivery Architect</td><td>Absorbed by Delivery Architect</td><td>Dedicated, shared across squads</td></tr>
+        <tr><td>Data &amp; Insights Lead</td><td>Absorbed by PM/BA</td><td>Fractional — absorbed by PM/BA</td><td>Dedicated per squad</td></tr>
+        <tr><td>User Researcher</td><td>Absorbed by UX Lead</td><td>Absorbed by UX Lead</td><td>Embedded per squad</td></tr>
+        <tr><td>Security / Responsible AI</td><td>Shared capability</td><td>Shared capability — explicitly named</td><td>Dedicated governance team</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DECISION MATRIX -->
+  <h3 class="mb24 mt48 reveal">Collaborative Decision Matrix</h3>
+  <p class="muted mb24 reveal small">Every significant decision type has a defined owner. This matrix eliminates the "whose call is this?" conversation. The Delivery Architect arbitrates when the matrix is genuinely ambiguous.</p>
+  <div class="ftable reveal">
+    <table>
+      <thead><tr><th>Decision Type</th><th>Who Decides</th><th>Who Consults</th><th>Who is Informed</th></tr></thead>
+      <tbody>
+        <tr><td>Product vision &amp; major strategic bets</td><td><span class="badge ba">Exec Sponsor</span></td><td>PVL, Delivery Architect</td><td>Full team</td></tr>
+        <tr><td>Feature priority and roadmap</td><td><span class="badge bb">Product Manager</span></td><td>Delivery Architect, BA</td><td>Experience Lead, Tech Lead</td></tr>
+        <tr><td>UI/UX direction &amp; interaction patterns</td><td><span class="badge bp">Experience Lead</span></td><td>PM, Delivery Architect</td><td>Developers, QA</td></tr>
+        <tr><td>Technical approach &amp; architecture</td><td><span class="badge bc">Tech Lead</span></td><td>Delivery Architect</td><td>PM, Experience Lead</td></tr>
+        <tr><td>Sprint scope &amp; pacing</td><td><span class="badge bt">Delivery Architect</span></td><td>PM, Tech Lead</td><td>Full team</td></tr>
+        <tr><td>Client communications &amp; demos</td><td><span class="badge bt">Delivery Architect + PM</span></td><td>Experience Lead (design demos)</td><td>Full team</td></tr>
+        <tr><td>Discovery graduation (build vs. kill)</td><td><span class="badge bb">PM + Exec Sponsor</span></td><td>UX Lead, Tech Lead</td><td>Delivery Architect, full team</td></tr>
+        <tr><td>Accept / reject mid-sprint scope changes</td><td><span class="badge bt">Delivery Architect</span></td><td>PM, Tech Lead</td><td>Full team</td></tr>
+        <tr><td>Release &amp; deployment decisions</td><td><span class="badge bt">Delivery Architect + Tech Lead</span></td><td>QA, PM</td><td>Exec Sponsor, client</td></tr>
+        <tr><td>QDF methodology changes</td><td><span class="badge bt">Delivery Architect</span></td><td>Exec Sponsor, PM, Tech/UX Leads</td><td>Full team</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     07 — DISCOVERY DEEP DIVE
+════════════════════════════════════════ -->
+<section id="discovery">
+<div class="wrap">
+  <div class="stag reveal">07</div>
+  <h2 class="reveal">Discovery Stream<br><em>Deep Dive</em></h2>
+  <p class="slead reveal">Discovery is not a phase. It is not a sprint. It is a continuously running stream that ensures the team always has a pipeline of validated, high-context work ready for delivery — so developers never wait, and the team never builds the wrong thing.</p>
+
+  <div class="ld reveal">
+    <div class="ld-h blue"><span class="ld-code">D0</span><span class="ld-title">Context Capture & PIH Seeding</span><span class="ld-goal">Transfer all initial business intent and constraints into the PIH</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">Activities</div><ul class="ld-col"><li>Delivery Architect and BA run structured context interviews with the CEO/PVL and Business Owner (Luis)</li><li>AI summarises conversations and documents into a structured product charter and context section in PIH</li><li>AI Prototyping Lead documents all prompts, AI tools, and known shortcuts used in the existing Chosen Life prototype</li><li>Google Meet auto-transcripts fed to Claude for PIH population — no manual note-taking</li></ul></div>
+      <div><div class="ld-col-label">Artefacts in PIH</div><ul class="ld-col"><li>Product charter</li><li>Initial decision log (seeded with CEO's original decisions)</li><li>Tech landscape summary (codebase and Cliniko/Physitrack integrations)</li><li>Client context — Club Health, Luis, physiotherapy domain</li><li>Risk register initialised</li><li>AI Work Journal started with CEO's AI patterns</li></ul></div>
+      <div><div class="ld-col-label">Exit Criteria</div><ul class="ld-col"><li>Any new team member can describe Chosen Life, Club Health, and the next 6 weeks unprompted after reading the PIH</li><li>All roles have confirmed their AI tooling and started their AI Work Journal entries</li><li>Sprint 0 foundation complete — team is ready for Sprint 1</li></ul></div>
+    </div>
+  </div>
+
+  <div class="ld reveal">
+    <div class="ld-h blue"><span class="ld-code">D1</span><span class="ld-title">Problem Intake & Opportunity Scanning</span><span class="ld-goal">Continuously capture, cluster, and maintain the Opportunity Map</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">Activities</div><ul class="ld-col"><li>New problems and ideas arrive from the CEO, Luis, patients (via Club Health), live product data, and incidents from the Operations Stream</li><li>AI clusters tickets, interviews, and behaviour logs into themes automatically</li><li>Discovery team updates the Opportunity Map in PIH continuously — never waits for a scheduled session</li><li>Runs in parallel with every Sprint N — this stream never pauses</li></ul></div>
+      <div><div class="ld-col-label">Artefacts in PIH</div><ul class="ld-col"><li>Opportunity Map (live, AI-maintained)</li><li>Problem statements with clinical and business context</li><li>User and patient context notes</li><li>Feedback cluster summaries from Luis and Club Health</li></ul></div>
+      <div><div class="ld-col-label">Exit Criteria</div><ul class="ld-col"><li>Prioritised problem list with segment and clinical hypotheses ready for D2</li><li>New opportunities added to the map within 48 hours of being identified</li></ul></div>
+    </div>
+  </div>
+
+  <div class="ld reveal">
+    <div class="ld-h blue"><span class="ld-code">D2</span><span class="ld-title">Opportunity Triage & Outcome Framing</span><span class="ld-goal">Turn problems into measurable bets with explicit assumptions</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">Activities</div><ul class="ld-col"><li>Weekly mini-cycle. Top opportunities reframed as outcome hypotheses: "If we improve X flow, we expect patient exercise adherence to increase from A% to B%"</li><li>AI pulls benchmarks from comparable physiotherapy and health apps and suggests impact ranges and risk factors</li><li>CEO/PVL reviews and approves outcome definitions for major bets before experimentation</li></ul></div>
+      <div><div class="ld-col-label">Artefacts in PIH</div><ul class="ld-col"><li>Outcome briefs per initiative</li><li>Agreed hypotheses and guardrails (patient privacy, Cliniko data handling)</li><li>AI-generated impact simulation summaries</li><li>Risk and compliance notes from Governance roles</li></ul></div>
+      <div><div class="ld-col-label">Exit Criteria</div><ul class="ld-col"><li>2–3 primary outcome metrics defined per initiative with target ranges</li><li>Time horizon confirmed for each hypothesis</li><li>CEO or Delivery Architect approved to progress to D3</li></ul></div>
+    </div>
+  </div>
+
+  <div class="ld reveal">
+    <div class="ld-h blue"><span class="ld-code">D3</span><span class="ld-title">Concept Design & Experiment</span><span class="ld-goal">Explore multiple options and test the most promising cheaply before committing to build</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">Activities</div><ul class="ld-col"><li>Experience Lead and AI Prototyping Lead create low-to-medium fidelity prototypes using AI tools</li><li>Minimum 3 AI-generated UX variants explored and compared for all key flows</li><li>PM/BA design experiments — usability tests, fake doors, concierge trials — to validate ideas with real users before a single line of production code is written</li><li>AI helps design test plans, recruit participant segments, and summarise results</li></ul></div>
+      <div><div class="ld-col-label">Artefacts in PIH</div><ul class="ld-col"><li>UX variant comparisons with rationale for chosen direction</li><li>Experiment designs and test plans</li><li>Prototype links (Figma)</li><li>Usability test results and patient feedback summaries</li></ul></div>
+      <div><div class="ld-col-label">Exit Criteria</div><ul class="ld-col"><li>Validated solution candidates with supporting evidence</li><li>Confidence levels updated in PIH</li><li>Technical feasibility spike scoped for D4</li></ul></div>
+    </div>
+  </div>
+
+  <div class="ld reveal">
+    <div class="ld-h blue"><span class="ld-code">D4</span><span class="ld-title">Technical Feasibility & Graduation Decision</span><span class="ld-goal">Assess buildability and decide: kill, pivot, or promote to delivery</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">Activities</div><ul class="ld-col"><li>Tech Lead and engineers run architectural spikes — AI assists with option generation and complexity estimation based on the existing Chosen Life codebase and Cliniko/Physitrack integrations</li><li>PM/BA, UX, Data Lead, and the Business Owner (Luis) review experiment results together</li><li>AI classifies ideas: kill (evidence weak), pivot (direction promising but approach wrong), or promote (validated — proceed to D5)</li></ul></div>
+      <div><div class="ld-col-label">Artefacts in PIH</div><ul class="ld-col"><li>Feasibility notes and complexity ratings</li><li>Architectural recommendations and integration considerations</li><li>Graduation decision with rationale and evidence summary</li></ul></div>
+      <div><div class="ld-col-label">Exit Criteria</div><ul class="ld-col"><li>Explicit decision logged — promoted ideas move to D5</li><li>Pivoted ideas documented and looped back to D2 or D3</li><li>Killed ideas recorded with rationale — prevents re-investigation of closed questions</li></ul></div>
+    </div>
+  </div>
+
+  <div class="ld reveal">
+    <div class="ld-h blue"><span class="ld-code">D5</span><span class="ld-title">Delivery-Ready Shaping — Just-in-Time</span><span class="ld-goal">Convert validated ideas into sprint-ready stories — right before they're needed</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">Activities</div><ul class="ld-col"><li>PM/BA, Experience Lead, Tech Lead, and QA Lead jointly refine epics and stories</li><li>AI converts validated discovery artefacts — prototypes, notes, outcome briefs — into structured user stories, acceptance criteria, and test scenarios</li><li>Tech and QA add architecture and testability notes directly to the story</li><li>Happens just before Sprint Planning — developers never wait on discovery</li></ul></div>
+      <div><div class="ld-col-label">Artefacts in PIH</div><ul class="ld-col"><li>Epics and stories meeting the Definition of Ready</li><li>Acceptance criteria linked to Outcome Brief</li><li>Non-functional requirements</li><li>Figma design specs linked from Figma</li></ul></div>
+      <div><div class="ld-col-label">Exit Criteria</div><ul class="ld-col"><li>All stories meet Definition of Ready (agreed by PM, Tech Lead, and QA)</li><li>Full discovery context linked in PIH — every story has a traceable path back to a validated problem</li><li>Items visible in the "Ready" backlog in Jira for the next Sprint Planning</li></ul></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     08 — DELIVERY DEEP DIVE
+════════════════════════════════════════ -->
+<section id="delivery">
+<div class="wrap">
+  <div class="stag reveal">08</div>
+  <h2 class="reveal">Delivery Stream<br><em>Deep Dive</em></h2>
+  <p class="slead reveal">The Delivery Stream turns validated, ready work into shippable increments. AI compresses every phase. Quality gates ensure speed doesn't erode trust. The Sprint Flight Recorder makes every retrospective smarter than the last.</p>
+
+  <div class="ld reveal">
+    <div class="ld-h"><span class="ld-code">L0</span><span class="ld-title">Foundation & AI-Scaffold Hardening</span><span class="ld-goal">Once only — establish the production-grade foundation before delivery begins</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">AI-Scaffolded Start (Chosen Life)</div><ul class="ld-col"><li>The CEO has already created Chosen Life v1 as an AI-built prototype/codebase</li><li>Tech Lead conducts a structured review — identifies tech debt, security gaps, and refactors into a maintainable production structure</li><li>Experience Lead reviews the UI for design system alignment</li><li>All findings documented in the PIH Tech Landscape Snapshot</li></ul></div>
+      <div><div class="ld-col-label">Intent-First Start (future projects)</div><ul class="ld-col"><li>After D0–D3, the AI Prototyping Lead creates a minimal skeleton — service boundaries, basic UI shells — using AI tools</li><li>Same hardening review process by Tech Lead and Experience Lead</li><li>CI/CD pipeline, AI-based code quality checks, and basic monitoring all established in L0</li></ul></div>
+      <div><div class="ld-col-label">Exit Criteria</div><ul class="ld-col"><li>Architecture documented in PIH Tech Landscape</li><li>Design system agreed and set up in Figma</li><li>CI/CD pipeline operational</li><li>Tech debt register initialised</li><li>Discovery Stream already working on first feature waves independently</li></ul></div>
+    </div>
+  </div>
+
+  <div class="ld reveal">
+    <div class="ld-h"><span class="ld-code">L3</span><span class="ld-title">Release Management & Progressive Rollout</span><span class="ld-goal">Deploy safely to the right patients at the right time</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">Activities</div><ul class="ld-col"><li>DevOps sets up progressive rollout — feature flags and canary deployments where clinically and technically appropriate</li><li>QA and Tech Lead validate release readiness</li><li>Delivery Architect and CEO decide on release timing</li><li>AI generates release notes from Jira and Git history — plain language, with value framing for Luis</li></ul></div>
+      <div><div class="ld-col-label">Artefacts in PIH</div><ul class="ld-col"><li>Release checklist and deployment record</li><li>AI-generated release notes (reviewed before sending)</li><li>Rollout plan with feature flags and safeguards documented</li><li>Known issues log with clinical and UX impact assessments</li></ul></div>
+      <div><div class="ld-col-label">Exit Criteria</div><ul class="ld-col"><li>Successful deployment confirmed by DevOps</li><li>Monitoring dashboards showing baseline metrics active</li><li>Initial metric read vs targets captured in PIH</li><li>Client demo delivered by PM with value narrative</li></ul></div>
+    </div>
+  </div>
+
+  <div class="ld reveal">
+    <div class="ld-h amber"><span class="ld-code" style="color:var(--amber)">O1</span><span class="ld-title">Post-Release Monitoring & Incident Response</span><span class="ld-goal">Detect issues early, validate impact, feed new problems into Discovery</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">Activities</div><ul class="ld-col"><li>Monitoring tools and AI anomaly detection watch key patient engagement metrics, error logs, and clinical data proxies</li><li>Data Lead analyses behaviour changes and correlates them with specific releases</li><li>Incidents triaged using AI-based clustering and fed back into PIH backlogs</li><li>All incidents spawn new opportunity entries in the Discovery Opportunity Map (D1)</li></ul></div>
+      <div><div class="ld-col-label">What AI Does Here</div><ul class="ld-col"><li>Anomaly detection in live patient engagement metrics</li><li>Feature-to-metric correlation analysis</li><li>Bug clustering and likely root cause suggestions</li><li>Alert narrative generation for the Delivery Architect</li></ul></div>
+      <div><div class="ld-col-label">Output to PIH</div><ul class="ld-col"><li>Incident log with severity and patient impact assessment</li><li>New discovery opportunities generated from monitoring data</li><li>Outcome review data ready for O2</li></ul></div>
+    </div>
+  </div>
+
+  <div class="ld reveal">
+    <div class="ld-h amber"><span class="ld-code" style="color:var(--amber)">O2–O3</span><span class="ld-title">Outcome Review & QDF Method Evolution</span><span class="ld-goal">Connect what shipped to patient outcomes — and improve QDF itself</span><span class="ld-arrow">▾</span></div>
+    <div class="ld-body">
+      <div><div class="ld-col-label">O2 — Outcome Review</div><ul class="ld-col"><li>Did recent releases move the target metrics for Club Health patients? Did exercise adherence increase? Did appointment completion improve?</li><li>AI correlates: "These three changes most strongly influenced metric Y — the others had no measurable effect"</li><li>New insights spawn D1/D2 discovery work and adjust the next strategic bets</li><li>CEO/PVL updates priorities based on evidence, not assumptions</li></ul></div>
+      <div><div class="ld-col-label">O3 — Method Evolution</div><ul class="ld-col"><li>Where does AI accelerate the team? Where does it introduce risk or noise?</li><li>What process changes would make the next sprint faster or the quality higher?</li><li>QDF version updated — v1.0 → v1.1 — with new norms, templates, and guardrails</li><li>Changes rolled into PIH templates and onboarding so future projects inherit the improvement</li></ul></div>
+      <div><div class="ld-col-label">Output to PIH</div><ul class="ld-col"><li>Learning records with evidence</li><li>Updated outcome metric targets</li><li>Revised Opportunity Map priorities</li><li>Documented QDF version changes</li></ul></div>
+    </div>
+  </div>
+
+  <!-- QUALITY GATES -->
+  <h3 class="mb24 mt48 reveal">Quality Gates — What Must Pass Before Each Handoff</h3>
+  <p class="muted mb32 reveal small">Every transition between stages has a gate. If a gate isn't passed, the work doesn't move — not because of bureaucracy, but because the next stage can't succeed without the previous one being done properly.</p>
+  <div class="qg-grid reveal">
+    <div class="qg-item" style="border-top:2px solid var(--blue)">
+      <div class="qg-num">GATE 1 — DESIGN → DEV</div>
+      <div class="qg-title">Design Gate</div>
+      <div class="qg-desc">Figma files complete and fully annotated. Minimum 3 AI-generated UX variants explored and documented. Experience Lead sign-off. PM confirms stories match acceptance criteria. Delivery Architect verifies alignment with sprint goal. All items pass or the design goes back.</div>
+    </div>
+    <div class="qg-item" style="border-top:2px solid var(--teal)">
+      <div class="qg-num">GATE 2 — BUILD → QA</div>
+      <div class="qg-title">Dev Gate</div>
+      <div class="qg-desc">Developer AI self-review completed (Copilot / Claude Code). Unit tests pass in CI. No known broken patient-facing flows. Tech Lead async review completed and approved. PR summary generated by AI and attached to the Jira story.</div>
+    </div>
+    <div class="qg-item" style="border-top:2px solid var(--purple)">
+      <div class="qg-num">GATE 3 — QA → RELEASE</div>
+      <div class="qg-title">QA Gate</div>
+      <div class="qg-desc">Full AI-generated and human-curated regression pack completed. All critical and high-priority bugs resolved. QA Lead sign-off recorded in PIH in writing. For any patient-facing flows, clinical impact assessment signed off by Security & Compliance Lead.</div>
+    </div>
+    <div class="qg-item" style="border-top:2px solid var(--amber)">
+      <div class="qg-num">GATE 4 — RELEASE → DEMO</div>
+      <div class="qg-title">Release Gate</div>
+      <div class="qg-desc">Delivery Architect final walkthrough completed. PM's "value narrative" prepared and reviewed. Any known issues pre-disclosed to the client. Deployment record created in PIH. Demo script ready — AI-generated from done stories, reviewed by PM.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     09 — PIH
+════════════════════════════════════════ -->
+<section id="pih">
+<div class="wrap">
+  <div class="stag reveal">09</div>
+  <h2 class="reveal">The Project Intelligence<br><em>Hub (PIH)</em></h2>
+  <p class="slead reveal">The PIH is the living operating system of every QDF project. It is not a wiki. Not a status report. Not a deck. It is a single AI-searchable source of truth — maintained continuously, accessed by every role, and designed to make the 2-hour onboarding standard not just possible but inevitable.</p>
+
+  <div class="co reveal mb32">
+    <div class="col">The Non-Negotiable Standard</div>
+    <p>Any new team member — regardless of role — should be fully operationally ready within 2 hours of reading the PIH. They should understand what Chosen Life is, what problem it solves for Club Health patients, what the current sprint is delivering, what the risks are, who owns what, and what the next 6 weeks look like. If they can't, the PIH has failed and the Delivery Architect's first priority is to fix it — before any other work continues.</p>
+  </div>
+
+  <div class="tcol mb32 reveal">
+    <div>
+      <div class="pih-b"><div class="pih-t">PROJECT CHARTER</div><div class="pih-c">What is Chosen Life? What clinical problem does it solve for Club Health's physiotherapy patients? What was the CEO's original vision demonstrated to Luis? What are the non-negotiable success metrics and constraints? This section never changes unless the CEO or Luis explicitly changes the brief — it is the anchor everything else ties to.</div></div>
+      <div class="pih-b"><div class="pih-t">OPPORTUNITY MAP — LIVE</div><div class="pih-c">A continuously updated map of problems, ideas, and opportunities maintained by the Discovery Stream. AI clusters new inputs — from Luis, patient data, incident reports, and team observations — into themes. This is what D1 reads and adds to. The pulse of everything the team knows that hasn't been built yet.</div></div>
+      <div class="pih-b"><div class="pih-t">CURRENT SPRINT BOARD</div><div class="pih-c">What is being built this sprint? Who owns each item? What is the Definition of Done? What is blocked and for how long? What has shipped? Updated daily by the Delivery Architect or auto-synced from Jira. This is the first thing any team member reads in the morning.</div></div>
+      <div class="pih-b"><div class="pih-t">PRODUCT DECISIONS LOG</div><div class="pih-c">Every significant product or design decision — date, who decided, one-line rationale. Every AI-DRAFT artefact tagged until reviewed and approved by a human. This prevents "why did we build it this way?" from ever being answered twice. It also prevents re-opening decisions that have already been made with good reason.</div></div>
+      <div class="pih-b"><div class="pih-t">AI WORK JOURNAL</div><div class="pih-c">QDF's AI governance layer. For every AI interaction that materially influences design, requirements, or code — the key prompt, tool used, and output summary are logged here. Artefacts tagged AI-DRAFT until reviewed. Growing shared library of what works. Full audit trail for responsible AI usage. Seeded initially with the CEO's AI patterns from Chosen Life v1.</div></div>
+    </div>
+    <div>
+      <div class="pih-b"><div class="pih-t">DELIVERY ROADMAP</div><div class="pih-c">A 6–8 week milestone map tied to value delivered to Club Health patients — not a Gantt chart with tasks, but a value map with milestones. Updated fortnightly by the Delivery Architect and PM. Luis can read this and understand exactly what is being built and when it will be in patients' hands.</div></div>
+      <div class="pih-b"><div class="pih-t">RISKS & BLOCKERS — LIVE</div><div class="pih-c">Every known risk with likelihood, patient or delivery impact, and mitigation owner. AI generates the risk narrative from Jira data weekly. If a risk is not in here, it does not exist as far as QDF is concerned. If it is in here, it is being managed by a named owner.</div></div>
+      <div class="pih-b"><div class="pih-t">CLIENT CONTEXT</div><div class="pih-c">Club Health Physiotherapy. Clinical systems: Cliniko (practice management) and Physitrack (patient exercise and engagement programmes). Chosen Life extends the patient experience beyond these systems. Luis's priorities, clinical concerns, stated and unstated constraints, and feedback from every demo — always current. Every team member understands the client without attending every client call.</div></div>
+      <div class="pih-b"><div class="pih-t">TECH LANDSCAPE SNAPSHOT</div><div class="pih-c">Current architecture, tech stack inherited from the CEO's initial AI-built scaffold, known technical debt, integration points with Cliniko and Physitrack, environment status and CI/CD health. Updated by the Technical Lead after every sprint. Non-technical team members can read it and understand the health and constraints of the codebase.</div></div>
+      <div class="pih-b"><div class="pih-t">SPRINT FLIGHT RECORDER</div><div class="pih-c">AI-generated after every sprint — flow metrics, defect trends, scope churn, carry-over analysis, AI usage statistics per role. The evidence base for every retrospective. Not a subjective "how did we feel?" session — a data-driven review of how the system performed. Stored permanently in the PIH so trends are visible across multiple sprints.</div></div>
+    </div>
+  </div>
+
+  <h3 class="mb16 reveal">PIH Tooling Stack</h3>
+  <div class="cg3 reveal">
+    <div class="card c-t"><h4>PIH Backbone</h4><h3>Notion + Notion AI</h3><p class="muted mt8 small">All PIH sections live in Notion. Notion AI auto-summarises sprint progress, generates decision entry drafts, and answers team questions about the project from a single query. Embedded Figma frames and linked Jira boards keep design and delivery visible in one place.</p></div>
+    <div class="card"><h4>Task Intelligence</h4><h3>Jira + Atlassian Rovo</h3><p class="muted mt8 small">Jira is the operational task layer. Rovo AI provides sprint health intelligence, AI-assisted JQL queries, and work breakdown. Auto-synced with the PIH sprint board. The Sprint Flight Recorder is generated from Jira data by AI at sprint close.</p></div>
+    <div class="card"><h4>Meeting Intelligence</h4><h3>Google Meet</h3><p class="muted mt8 small">All ceremonies and stakeholder sessions on Google Meet. Auto-recorded with transcripts. Transcripts fed to Claude for action item extraction and PIH population. No external transcription tool needed. The meeting record becomes part of the PIH automatically.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     10 — AI GOVERNANCE
+════════════════════════════════════════ -->
+<section id="governance">
+<div class="wrap">
+  <div class="stag reveal">10</div>
+  <h2 class="reveal">AI Standards &<br><em>Governance</em></h2>
+  <p class="slead reveal">QDF formalises how AI is used, reviewed, and governed across every role. For Chosen Life — a health product that handles physiotherapy patient data from Cliniko and Physitrack — AI governance is not a compliance exercise. It is a core part of building something patients can trust. Speed and safety are managed simultaneously by clear, enforceable rules.</p>
+
+  <div class="cg2 mb32 reveal">
+    <div class="card c-t"><h4>AI Work Journal</h4><h3>Every Material AI Interaction Logged</h3><p class="muted mt8 small">For any AI interaction that materially influences design, requirements, or code — the key prompt, tool used, and output summary are logged in the PIH AI Work Journal. This creates a full audit trail and a growing shared library of effective prompts. What one role learns benefits every role.</p></div>
+    <div class="card"><h4>AI-DRAFT Tagging</h4><h3>All AI Output Marked Until Reviewed</h3><p class="muted mt8 small">Any artefact with substantial AI authorship is tagged <span class="badge ba">AI-DRAFT</span> until it has been reviewed by the appropriate role owner. Once approved, the tag is removed but the Work Journal entry remains. No AI-generated content becomes the official record until a human has reviewed and signed off.</p></div>
+    <div class="card c-c"><h4>Health Data Safety</h4><h3>Patient Data Never Reaches External AI</h3><p class="muted mt8 small">External AI tools — Claude, Gemini, or any other — receive only anonymised or generic information. Patient data from Cliniko and Physitrack is never sent to external AI APIs under any circumstances. Handled only via approved private or on-premise model environments with explicit sign-off from the Responsible AI / Data Protection Owner.</p></div>
+    <div class="card"><h4>Critical-Path Human Review</h4><h3>Mandatory Sign-Off on High-Stakes Areas</h3><p class="muted mt8 small">For security, patient privacy, health data handling, or payment-related areas — explicit human review by a designated owner is required. That owner — Tech Lead, QA Lead, or PM — logs a short note in PIH. AI assists in every case. Humans are accountable in every case. The two are never confused.</p></div>
+  </div>
+
+  <div class="ftable reveal">
+    <div class="ftable-h">Per-Role AI Expectations — These Are Non-Negotiable Standards, Not Suggestions</div>
+    <table>
+      <thead><tr><th>Role</th><th>AI Expectation</th><th>Exception — Must Be Documented in PIH</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge bb">Product Manager</span></td><td>All epics have AI-assisted PRD drafts and impact analysis before entering the sprint. PRD draft-to-approval time is a tracked KPI.</td><td>If AI was not used, PM documents why (e.g., highly novel clinical domain requiring direct expert input with no available AI context)</td></tr>
+        <tr><td><span class="badge bp">Experience Lead</span></td><td>For all key flows, a minimum of 3 AI-generated variants are explored, compared, and the rationale for the chosen direction summarised in the PIH.</td><td>Emergency design fix where clinical or sprint timing makes the 3-variant process impractical — time constraint logged</td></tr>
+        <tr><td><span class="badge ba">Business Analyst</span></td><td>All first-pass structured specifications are AI-generated from conversations, workshops, and Google Meet transcripts. BA reviews, corrects, and enriches — never starts from a blank page.</td><td>Complex regulatory, clinical, or novel domain requirements where no AI context is reliable</td></tr>
+        <tr><td><span class="badge bt">Delivery Architect</span></td><td>Weekly CEO update and release status reports are AI-generated first drafts, lightly edited and sent. Manual compilation from scratch is an exception requiring documentation.</td><td>Sensitive communications requiring full manual authorship — e.g., a difficult conversation with Luis about scope or delays</td></tr>
+        <tr><td><span class="badge bc">Tech Lead / Developers</span></td><td>Majority of new code is AI-assisted where appropriate. Reviewers verify understanding, robustness, and correctness — not just output. AI-assisted commit percentage is tracked per sprint as a L3 metric.</td><td>Security-critical code, deeply novel algorithms, or areas where AI code quality has been demonstrably poor in the previous sprint's Flight Recorder data</td></tr>
+        <tr><td><span class="badge bc">QA Engineers</span></td><td>Test cases for every user story are AI-generated or AI-augmented as a baseline. QA focuses human effort on high-risk patient-facing scenarios and overall test strategy design.</td><td>Exploratory testing of genuinely novel patient journeys where no prior test patterns exist to draw on</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     11 — METRICS
+════════════════════════════════════════ -->
+<section id="metrics">
+<div class="wrap">
+  <div class="stag reveal">11</div>
+  <h2 class="reveal">Three-Layer <em>Metric System</em></h2>
+  <p class="slead reveal">QDF measures at three levels: whether we moved the needle for patients (product outcomes), whether we are delivering safely and fast (delivery flow), and whether AI is actually accelerating the team or just adding noise (AI adoption). All three layers feed into the Sprint Flight Recorder — generated by AI every sprint so the team always knows how the system is performing.</p>
+
+  <div class="mt-tier mb16 reveal" style="border-color:rgba(0,221,168,.25)">
+    <div class="mt-hd" style="background:rgba(0,221,168,.06)"><div class="mt-num" style="color:var(--teal)">L1</div><div><h4 style="color:var(--teal);margin:0">Product Outcomes — Did we move the needle for Club Health patients?</h4><div style="font-size:11px;color:var(--t2);margin-top:4px">The primary measures. Every feature, every sprint, every decision must trace to at least one of these.</div></div></div>
+    <div class="mt-bd"><p>For Chosen Life: patient activation (how many Club Health patients actually use the product), engagement with prescribed exercise and health journeys, appointment adherence, patient satisfaction (NPS/CSAT), and measurable clinical engagement proxies available from Cliniko and Physitrack data. If a sprint ships nothing that moves at least one of these, the Delivery Architect and PM must explain why in the PIH.</p><div class="mt-items"><span class="tag">Patient activation rate</span><span class="tag">Exercise journey completion</span><span class="tag">Appointment adherence</span><span class="tag">NPS / CSAT</span><span class="tag">Cliniko engagement proxies</span><span class="tag">Physitrack usage rate</span><span class="tag">Health journey completion</span></div></div>
+  </div>
+
+  <div class="mt-tier mb16 reveal" style="border-color:rgba(91,156,246,.25)">
+    <div class="mt-hd" style="background:rgba(91,156,246,.06)"><div class="mt-num" style="color:var(--blue)">L2</div><div><h4 style="color:var(--blue);margin:0">Delivery Flow — Are we moving fast and safely?</h4><div style="font-size:11px;color:var(--t2);margin-top:4px">DORA's four key metrics plus sprint-level throughput. A critical warning pattern: high deployment frequency + high change failure rate = AI may be accelerating chaos.</div></div></div>
+    <div class="mt-bd"><p>DORA's four key metrics provide the benchmark. They tell us whether the delivery system is structurally healthy or whether we are shipping fast but breaking things. Sprint-level metrics give the weekly pulse. The Sprint Flight Recorder AI generates the narrative that connects these numbers to what actually happened in the sprint.</p><div class="mt-items"><span class="tag">Lead time — idea → production</span><span class="tag">Deployment frequency</span><span class="tag">Change failure rate</span><span class="tag">Mean time to restore</span><span class="tag">Sprint throughput</span><span class="tag">WIP and cycle time</span><span class="tag">Carry-over rate</span><span class="tag">Discovery graduation rate</span></div></div>
+  </div>
+
+  <div class="mt-tier mb48 reveal" style="border-color:rgba(167,139,250,.25)">
+    <div class="mt-hd" style="background:rgba(167,139,250,.06)"><div class="mt-num" style="color:var(--purple)">L3</div><div><h4 style="color:var(--purple);margin:0">AI Adoption & Effectiveness — Is AI actually helping?</h4><div style="font-size:11px;color:var(--t2);margin-top:4px">Periodic AI impact reviews correlate AI usage with L2 flow and quality metrics. Tracked and narrated in every Sprint Flight Recorder.</div></div></div>
+    <div class="mt-bd"><p>The Sprint Flight Recorder tracks AI adoption per role every sprint. Periodic AI impact reviews — at Sprint 2 and Sprint 4 of the pilot — correlate AI usage with flow and quality data. If AI increases code throughput but also increases the change failure rate, that is a signal of insufficient review depth. The system surfaces this automatically so it can be corrected before it compounds.</p><div class="mt-items"><span class="tag">AI-assisted commit %</span><span class="tag">PRD draft-to-approval time</span><span class="tag">AI-generated test detection rate</span><span class="tag">Documentation time saved</span><span class="tag">Team AI satisfaction (qualitative)</span><span class="tag">Cognitive load survey</span></div></div>
+  </div>
+
+  <h3 class="mb24 reveal">Role-Specific KPIs</h3>
+  <div class="ftable reveal">
+    <table>
+      <thead><tr><th>Role</th><th>Primary KPIs</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge ba">Exec Sponsor / CEO</span></td><td>% initiatives aligned to 2–3 strategic themes. Client satisfaction score per quarter. Strategic bet hit rate vs targets.</td></tr>
+        <tr><td><span class="badge bt">Delivery Architect</span></td><td>Delivery predictability (planned vs. delivered scope variance per sprint). Risk detection lead time and closure rate. PIH health score (completeness + data freshness — assessed weekly).</td></tr>
+        <tr><td><span class="badge bb">Product Manager</span></td><td>% initiatives that hit L1 outcome targets within tolerance. Time from validated concept to sprint-ready story. Backlog health score (% of stories meeting Definition of Ready at Sprint Planning).</td></tr>
+        <tr><td><span class="badge bp">Experience Lead</span></td><td>Task success rate from usability tests on key patient flows. Rate of UX-related support issues per sprint. Time from brief to testable prototype. % of flows with 3+ AI variants explored and documented.</td></tr>
+        <tr><td><span class="badge ba">Business Analyst</span></td><td>Requirements rework rate (stories returned for clarification after entering a sprint). Traceability coverage (% of stories with a traceable link to a validated Opportunity). Throughput of Definition-of-Ready stories per sprint.</td></tr>
+        <tr><td><span class="badge bc">Tech Lead & Developers</span></td><td>Defect escape rate (bugs found after QA Gate). Rework percentage (stories requiring significant post-build changes). AI-assisted commit proportion with maintained or improved quality. Code review turnaround time.</td></tr>
+        <tr><td><span class="badge bc">QA Engineers</span></td><td>Critical patient-flow test coverage. Escaped defect rate (bugs found by Luis or patients vs. found internally). AI-generated test case detection rate vs. manually written test case detection rate.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     12 — HANDOVER PROTOCOL
+════════════════════════════════════════ -->
+<section id="handover">
+<div class="wrap">
+  <div class="stag reveal">12</div>
+  <h2 class="reveal">The Product Vision<br><em>Handover Protocol</em></h2>
+  <p class="slead reveal">When a product's original builder hands it over to a team, three things are invisible to the incoming team: decisions that were tried and abandoned, product intuitions that were never written down, and the specific AI prompts and patterns used to build fast. This protocol extracts all three before the CEO steps back into a purely strategic role — so nothing is lost and the team starts from the full picture, not a partial one.</p>
+
+  <div class="co-a co reveal mb32">
+    <div class="col">Why this is the highest-risk moment in any AI-built product</div>
+    <p>When a single person builds a product with AI, all the context — every trade-off, every rejected approach, every "this works because of X" — lives in their head and their AI conversation history. The moment that product is handed to a team, that context is at risk of evaporating. Teams that skip this protocol end up rebuilding things that were already tried, breaking things that work for invisible reasons, and losing the product quality bar the original builder established. QDF makes this extraction mandatory before Sprint 1 begins.</p>
+  </div>
+
+  <div class="pstep reveal">
+    <div style="display:flex;flex-direction:column;align-items:center"><div class="psnum">1</div><div class="pconn"></div></div>
+    <div class="psc"><div class="pst">Context Extraction Session — 3–4 hours with the CEO on Google Meet</div>
+    <p class="psd">The Delivery Architect facilitates a structured interrogation of intent — this is not a presentation or demo. It is a deep interrogation. Key questions: What clinical problem were you solving in each feature? What did you try that didn't work and why? What constraints did Luis give you? What should Chosen Life feel like to a Club Health physiotherapy patient? Which AI tools and prompts did you use — and which ones produced the best results? Google Meet auto-records and auto-transcribes. Transcript saved to PIH immediately after the session.</p></div>
+  </div>
+
+  <div class="pstep reveal">
+    <div style="display:flex;flex-direction:column;align-items:center"><div class="psnum">2</div><div class="pconn"></div></div>
+    <div class="psc"><div class="pst">PIH Seeding — Delivery Architect, PM, and BA within 48 hours</div>
+    <p class="psd">The Google Meet transcript, combined with Claude, is used to populate the PIH systematically. Product charter, decision log seeded with the CEO's original decisions and their rationale, tech landscape including Cliniko and Physitrack integration points, client context (Luis's priorities and clinical constraints), AI Work Journal seeded with the CEO's most effective AI patterns and prompts, and the initial delivery roadmap. Claude handles the first structuring pass. The team verifies, enriches, and fills gaps before the 48-hour window closes.</p></div>
+  </div>
+
+  <div class="pstep reveal">
+    <div style="display:flex;flex-direction:column;align-items:center"><div class="psnum">3</div><div class="pconn"></div></div>
+    <div class="psc"><div class="pst">Technical & Design Archaeology — Tech Lead and Experience Lead within 1 week</div>
+    <p class="psd">Tech Lead conducts a structured codebase review: what exists, how it is structured, what is production-solid vs. prototype-fragile, what technical debt is present, and how Cliniko and Physitrack are currently integrated. Experience Lead reviews the existing UI: what design decisions are embedded, what reflects intentional clinical UX vs. quick prototype decisions, and what needs to be evolved vs. preserved. Both file a structured one-page report in the PIH Tech Landscape Snapshot and UI Assessment sections.</p></div>
+  </div>
+
+  <div class="pstep reveal">
+    <div style="display:flex;flex-direction:column;align-items:center"><div class="psnum">4</div><div class="pconn"></div></div>
+    <div class="psc"><div class="pst">Full Team Alignment Session — all roles, 90 minutes on Google Meet</div>
+    <p class="psd">The Delivery Architect runs a structured session where the fully populated PIH is the agenda. Every team member reads the relevant sections and asks questions. The Delivery Architect does not move on until every team member can describe Chosen Life, Club Health, the current state of the product, and the next six weeks — without prompting from anyone. The session is recorded and added to the PIH. This is the moment the whole team owns the product — not just the person who built it.</p></div>
+  </div>
+
+  <div class="pstep reveal">
+    <div style="display:flex;flex-direction:column;align-items:center"><div class="psnum">5</div></div>
+    <div class="psc"><div class="pst">Sprint 0 — The Foundation Sprint, 2 weeks</div>
+    <p class="psd">Before a single new line of code is written or a new Figma frame created: Sprint 0 closes every remaining gap. PIH is fully complete. Technical foundation confirmed and hardened (L0). Design system agreed in Figma. CI/CD pipeline operational. Every acceptance criterion for Sprint 1 features written and signed off. Discovery Stream already working on N+1 problems independently of the build work. Only when the entire Sprint 0 checklist is green does Sprint 1 begin.</p></div>
+  </div>
+
+  <div class="mt32 ftable reveal">
+    <div class="ftable-h">Sprint 0 / Handover Checklist — Sprint 1 Does Not Start Until Every Item Is Green</div>
+    <table>
+      <thead><tr><th>Item</th><th>Owner</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Context extraction session completed and transcript saved to PIH</td><td>Delivery Architect</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>PIH Project Charter populated, reviewed, and accepted by all roles</td><td>Delivery Architect + PM</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>PIH Tech Landscape populated including Cliniko/Physitrack integration points</td><td>Tech Lead</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>PIH Client Context (Luis, Club Health, physiotherapy domain) fully populated</td><td>Delivery Architect + PM</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>AI Work Journal seeded with CEO's AI patterns, prompts, and tool choices</td><td>Delivery Architect + CEO</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>Opportunity Map initialised in PIH — first problems and opportunities logged</td><td>PM/BA</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>Codebase archaeology report filed in PIH by Tech Lead</td><td>Tech Lead</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>UI assessment report filed in PIH by Experience Lead</td><td>Experience Lead</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>Full team alignment session completed — all roles can describe the product unprompted</td><td>Delivery Architect</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>Sprint 1 backlog refined — all stories meet Definition of Ready</td><td>PM + Delivery Architect</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>AI tooling confirmed per role — AI Work Journal entries started</td><td>All roles</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>CI/CD pipeline operational and first test suite passing</td><td>DevOps / Tech Lead</td><td><span class="badge ba">To do</span></td></tr>
+        <tr><td>Discovery Stream independently working on N+1 and N+2 problems</td><td>PM/BA + Experience Lead</td><td><span class="badge ba">To do</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     13 — JIRA + AI
+════════════════════════════════════════ -->
+<section id="jira">
+<div class="wrap">
+  <div class="stag reveal">13</div>
+  <h2 class="reveal">Jira + Atlassian Intelligence<br><em>+ Claude — The Operational Engine</em></h2>
+  <p class="slead reveal">The PIH needs an operational backbone for task management, sprint tracking, and AI-powered delivery intelligence. Jira — combined with Atlassian's Rovo AI layer and Claude's native MCP integration — is that backbone. As of February 2026, Claude connects directly to Jira and Confluence through the Atlassian Rovo MCP Server, built in partnership with Anthropic. No middleware. No copy-paste. Claude is a first-class Jira collaborator for every QDF role.</p>
+
+  <div class="co reveal mb32">
+    <div class="col">The February 2026 Integration — Why It Changes the Operational Picture</div>
+    <p>Atlassian and Anthropic built the Rovo MCP Server together — it went generally available in February 2026. This means Claude can now read and act on live Jira data through a secure, permission-respecting connection: query issues, create stories, generate summaries, update fields, and generate the Sprint Flight Recorder — all through natural language. No Zapier. No custom middleware. No copy-paste between tools. Claude is now embedded in the Jira workflow for every QDF role.</p>
+  </div>
+
+  <h3 class="mb24 reveal">Three Layers of Jira Intelligence in QDF</h3>
+  <div class="cg3 mb48 reveal">
+    <div class="card c-t">
+      <h4>Layer 1 — Atlassian Intelligence (Built-In)</h4>
+      <h3>Rovo: Inside Jira</h3>
+      <p class="muted mt8 small">Rovo Search, Chat, and Agents are built directly into Jira Cloud (Standard, Premium, Enterprise plans). No setup required. Atlassian's Teamwork Graph connects 100+ billion objects across Jira, Confluence, and 100+ connected third-party apps — giving Rovo deep, structured context across the entire toolstack.</p>
+    </div>
+    <div class="card c-b">
+      <h4>Layer 2 — Rovo MCP Server (GA Feb 2026)</h4>
+      <h3>Claude ↔ Jira, Natively</h3>
+      <p class="muted mt8 small">The Rovo MCP Server is a Claude-compatible bridge into Jira and Confluence built with Anthropic. Claude queries issues, creates stories, summarises epics, and updates fields through natural language — respecting Jira permissions and Atlassian's security model. This is the layer that makes the Sprint Flight Recorder and automated weekly reporting possible.</p>
+    </div>
+    <div class="card c-p">
+      <h4>Layer 3 — Rovo Agents in Jira (Beta)</h4>
+      <h3>Work Assigned to AI Agents</h3>
+      <p class="muted mt8 small">Rovo Agents can be assigned Jira work items directly, embedded in workflows, and pulled into issue comments for back-and-forth exchanges. QDF roles can delegate defined, bounded tasks to agents — such as generating the Sprint Flight Recorder draft or flagging stalled issues — while retaining full human control over outcomes.</p>
+    </div>
+  </div>
+
+  <h3 class="mb16 reveal">Configuring Jira for QDF's Continuous Value Streams</h3>
+  <p class="muted small mb24 reveal">Jira must be structured to mirror QDF's three streams. Without this configuration, AI tools can't answer the questions that matter. Here's how Jira is set up to reflect QDF.</p>
+  <div class="tcol mb32 reveal">
+    <div>
+      <div class="pih-b"><div class="pih-t">DISCOVERY BOARD — KANBAN</div><div class="pih-c">A Kanban board for all Discovery items flowing through D0–D5. Custom issue types: <strong style="color:var(--t1)">Opportunity, Experiment, Research Task, Prototype, Outcome Brief</strong>. Columns map to D1 → D2 → D3 → D4 → D5 (Ready). Rovo can query: "Which experiments have been stalled in D3 for more than 2 weeks?" AI keeps the Discovery Stream moving without manual chase-ups.</div></div>
+      <div class="pih-b"><div class="pih-t">DELIVERY BOARD — SCRUM</div><div class="pih-c">Scrum boards for sprint-based delivery (L1–L3). Custom issue types: <strong style="color:var(--t1)">Epic, Story, Technical Task, Defect, Spike</strong>. Every delivery story is linked to the Discovery item that spawned it — traceable from Opportunity all the way to deployed feature.</div></div>
+      <div class="pih-b"><div class="pih-t">QDF STAGE FIELDS</div><div class="pih-c">Custom fields on each issue representing the QDF stage (D0–D5, L0–L3, O1–O3). This enables AI queries that traditional Jira can't answer: "Show all items currently in D4 validation" or "Which delivery stories don't have a linked Discovery item?" — questions that reveal quality and completeness gaps immediately.</div></div>
+    </div>
+    <div>
+      <div class="pih-b"><div class="pih-t">TRACEABILITY LINKS</div><div class="pih-c">Automated links between Discovery and Delivery work: <strong style="color:var(--t1)">Opportunity → Experiment → Outcome Brief → Epic → Story</strong>. Rovo can surface the full chain instantly: "What patient problem does this story solve? Show me the evidence from the experiment that validated it."</div></div>
+      <div class="pih-b"><div class="pih-t">PIH SYNC AUTOMATION</div><div class="pih-c">Jira Automation rules update Confluence/Notion PIH sections when key fields change — sprint goal set, story flagged At Risk, QA gate passed, release deployed. Claude via MCP can generate AI summaries of these changes and post them to the PIH automatically.</div></div>
+      <div class="pih-b"><div class="pih-t">HEALTH DATA FIELD RULES</div><div class="pih-c">For Chosen Life. Any Jira field or comment referencing patient-identifiable data is excluded from Claude's MCP scope. Claude's Rovo MCP access is project-scoped, not instance-wide. The Responsible AI / Data Protection Owner signs off on the field exclusion configuration before the integration is enabled.</div></div>
+    </div>
+  </div>
+
+  <h3 class="mb24 reveal">How Each QDF Role Uses Jira + Claude</h3>
+  <div class="ftable mb32 reveal">
+    <div class="ftable-h">Role-by-Role Jira + AI Usage</div>
+    <table>
+      <thead><tr><th>Role</th><th>Jira + Atlassian Rovo</th><th>Claude via Rovo MCP</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge ba">Exec Sponsor / PVL</span></td><td>Rovo Search answers natural language questions: "What are the top risks this quarter?" "Which epics are most delayed and why?" — instant answers across Jira and Confluence without a status meeting.</td><td>Claude generates portfolio summaries and release narratives from closed issues. CEO reads AI-authored summaries before client or investor communications — no manual compilation required.</td></tr>
+        <tr><td><span class="badge bt">Delivery Architect</span></td><td>AI-assisted JQL for cross-cutting queries: "All issues blocked for more than 48 hours in the current sprint." Rovo Agents auto-flag issues At Risk when stalled beyond thresholds.</td><td>Claude generates the weekly CEO one-pager directly from Jira issue history, sprint metrics, and risk fields. Delivery Architect reviews and sends — no manual drafting. Sprint Flight Recorder generated at sprint close.</td></tr>
+        <tr><td><span class="badge bb">Product Manager</span></td><td>AI Work Creation: backlog items generated from Confluence discovery notes or Google Meet transcripts without manual copy-paste. AI Work Breakdown turns Outcome Briefs into initial story lists.</td><td>Claude reads the backlog via MCP, clusters patient feedback tickets into ranked Jira issues with problem statements. Query: "What are the top 10 patient pain points from the last 30 days of issues?"</td></tr>
+        <tr><td><span class="badge bp">Experience Lead</span></td><td>Figma artefacts linked directly to Jira epics. AI Work Creation turns design feedback from Google Meet recordings into design tasks in Jira. Rovo summarises UX-tagged issues into clinical UX themes.</td><td>Claude summarises all UX-tagged issues across sprints to identify recurring patient interaction problems. Generates design decision rationale entries for the PIH from Jira comment threads.</td></tr>
+        <tr><td><span class="badge ba">Business Analyst</span></td><td>AI Work Creation from workshop notes and Google Meet transcripts — first-pass story lists generated automatically. Rovo summarises long issue histories before refinement sessions.</td><td>Claude reads discovery items and transcripts via MCP, transforms them into structured BRDs, user story drafts, and edge case tables. BA reviews and refines — never starts from a blank document.</td></tr>
+        <tr><td><span class="badge bc">Tech Lead</span></td><td>Jira Plans with AI Work Breakdown decomposes large technical initiatives into tasks with AI-suggested complexity estimates. Rovo Dev for code-to-issue context during PR review.</td><td>Claude analyses defect data and rework patterns across sprints to identify architectural hotspots. Generates Architecture Decision Record (ADR) drafts from linked Jira spikes and comment threads.</td></tr>
+        <tr><td><span class="badge bc">Developers</span></td><td>Rovo Dev summarises the relevant story, acceptance criteria, and related Confluence specs before the developer starts a task. Automation moves issues when branches are created or PRs merged.</td><td>Claude via MCP provides instant epic history summaries: "Summarise everything that changed in the patient journey epic in the last two sprints" — before a developer starts work in that area.</td></tr>
+        <tr><td><span class="badge bc">QA Lead</span></td><td>Atlassian Intelligence generates initial test case lists from user stories and ACs. Automation alerts QA Lead when defect rates per epic exceed predefined thresholds.</td><td>Claude analyses bug clusters across sprints to identify recurring defect patterns, modules with highest failure rates, and test coverage gaps. Generates the quality section of the Sprint Flight Recorder.</td></tr>
+        <tr><td><span class="badge bc">DevOps</span></td><td>Natural-language automation rules: "When a monitoring alert fires, open an incident issue and assign to DevOps on-call. Close when metrics return to baseline." AI summarises deployment histories.</td><td>Claude generates operational health overviews from Jira incident history for the Delivery Architect. Feeds the Operations Stream (O1) with AI-clustered incident patterns for the Opportunity Map.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="mb24 reveal">Four Key Automation Patterns</h3>
+  <div class="cg2 mb32 reveal">
+    <div class="card c-t"><h4>Sprint Flight Recorder — Fully Automated</h4><h3>Every Sprint, Zero Manual Effort</h3><p class="muted mt8 small">At sprint close, Jira Automation collects all Done issues, velocity data, carry-over items, and defect counts — passes them to Claude via Rovo MCP — and generates the Sprint Flight Recorder entry directly into the PIH. The Delivery Architect reviews and publishes. What previously took 2 hours now takes 10 minutes of review.</p></div>
+    <div class="card"><h4>Risk Flag Automation</h4><h3>Issues Surface Themselves</h3><p class="muted mt8 small">Natural-language rule: "When an issue has been In Progress for more than 3 days with no comments or transitions, tag it At Risk and notify the Delivery Architect." Rovo agents refine these thresholds over time based on the team's actual delivery patterns from the Sprint Flight Recorder data.</p></div>
+    <div class="card"><h4>Release Notes — One Action</h4><h3>Done Issues → Client-Ready Summary</h3><p class="muted mt8 small">Automation collects all Done issues for a version and passes them to Claude via Rovo MCP. Claude generates formatted release notes in plain language with value framing for Luis — "what changed and what it means for Club Health patients." Previously a 2-hour manual task. Now a review-and-send.</p></div>
+    <div class="card c-b"><h4>Discovery → Backlog Pipeline</h4><h3>Validated Ideas Become Stories Automatically</h3><p class="muted mt8 small">When a Discovery item reaches D5 (Ready), automation triggers: Claude reads the linked Outcome Brief, Experiment results, and UX specs — then generates a first-draft Epic and Story set in the Delivery board. PM/BA reviews and refines. Discovery never creates a bottleneck before Sprint Planning.</p></div>
+  </div>
+
+  <h3 class="mb16 reveal">Best Practices for Chosen Life</h3>
+  <div class="cg2 mb32 reveal">
+    <div>
+      <div class="pih-b"><div class="pih-t">START NARROW — READ BEFORE WRITE</div><div class="pih-c">Begin with Claude reading Jira — summaries, Sprint Flight Recorder, issue clustering. Progress to Claude writing to Jira — creating stories, updating fields — only after the team trusts the quality of the AI output. The sequence is: Claude reads Jira → Claude suggests to human → human approves → Claude writes to Jira.</div></div>
+      <div class="pih-b"><div class="pih-t">HUMAN APPROVAL ON ALL WRITE-BACKS</div><div class="pih-c">For any Claude or Rovo agent action that creates or modifies Jira issues — require human review before the change is committed. For a health product where incorrect requirements can affect patient care, this is non-negotiable. Read is automatic. Write requires a human in the loop. Always.</div></div>
+      <div class="pih-b"><div class="pih-t">LOG AI JIRA ACTIONS IN THE PIH</div><div class="pih-c">Every significant Claude-via-Jira action is logged in the PIH AI Work Journal — what was queried, what was generated, who approved it. This builds the audit trail QDF requires and creates the team's shared library of effective Jira+Claude prompts over time.</div></div>
+    </div>
+    <div>
+      <div class="pih-b"><div class="pih-t">PROTECT HEALTH DATA AT THE FIELD LEVEL</div><div class="pih-c">Claude's Rovo MCP access is scoped to the Chosen Life project only. Fields or comments referencing identifiable patient data from Cliniko or Physitrack are excluded from AI-accessible fields. The Responsible AI / Data Protection Owner configures and signs off on this before the MCP integration is enabled.</div></div>
+      <div class="pih-b"><div class="pih-t">DATA QUALITY BEFORE CLEVER PROMPTING</div><div class="pih-c">AI output is only as good as the Jira data it reads. Consistent use of QDF stage fields, complete issue linking, and thorough acceptance criteria matter more than any amount of prompt engineering. Run a PIH health check on Jira data quality before expanding Claude's access or automation scope.</div></div>
+      <div class="pih-b"><div class="pih-t">QUALITY OVER VOLUME — AVOID NOISE</div><div class="pih-c">Too many AI-generated comments or auto-created tickets erodes team trust in the system faster than almost anything else. Every AI-generated Jira artefact must meet the same quality bar as a human-written one. If the AI Work Journal is accumulating low-quality drafts, the automation is creating more problems than it solves.</div></div>
+    </div>
+  </div>
+
+  <div class="co reveal">
+    <div class="col">Setting Up Claude + Jira for Chosen Life</div>
+    <p>Navigate to the <strong style="color:var(--t1)">Atlassian Rovo MCP Server</strong> at atlassian.com/platform/remote-mcp-server. Authenticate via OAuth 2.1 and connect the Chosen Life Jira Cloud project. Scope Claude's access to the Chosen Life project only. Exclude health-data-adjacent fields. Require human approval on all write operations. The Delivery Architect and AI Workflow Engineer (or the DA absorbing that role) own the Jira + Claude integration configuration and are responsible for its ongoing governance.</p>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     14 — SCALE & ROADMAP
+════════════════════════════════════════ -->
+<section id="scale">
+<div class="wrap">
+  <div class="stag reveal">14</div>
+  <h2 class="reveal">Scaling QDF<br><em>Across 10QBIT</em></h2>
+  <p class="slead reveal">QDF is designed to be 10QBIT's standard delivery methodology — a versioned, evolvable framework that scales from Chosen Life to every future client engagement. It is not just how we deliver one product. It is how 10QBIT operates as an organisation. The methodology is a product. It ships, it iterates, and it improves.</p>
+
+  <div class="cg3 mb48 reveal">
+    <div class="card c-t">
+      <h4>Phase 1 — Align (Weeks 0–2)</h4>
+      <h3>Lock and Load for Chosen Life</h3>
+      <p class="muted mt8 small">Review QDF v1.0 with the full team. Lock in role descriptions and KPI sets. Complete the Product Vision Handover Protocol (D0 and L0). Finalise PIH structure in Notion. Confirm AI tooling per role and start the AI Work Journal. Sprint 0 runs during this phase. Delivery and Discovery Streams launch at Sprint 1.</p>
+    </div>
+    <div class="card">
+      <h4>Phase 2 — Pilot (Weeks 2–10)</h4>
+      <h3>Run Continuous Value Streams on Chosen Life</h3>
+      <p class="muted mt8 small">Discovery Stream live and working on N+1 and N+2 independently. Delivery running Sprints 1–4. Sprint Flight Recorder generated every sprint. AI impact reviews at Sprint 2 and Sprint 4. Jira + Claude Rovo MCP integration enabled after Sprint 1 data quality is confirmed. QDF v1.1 candidates collected from retrospectives.</p>
+    </div>
+    <div class="card">
+      <h4>Phase 3 — Institutionalise (Week 10+)</h4>
+      <h3>QDF as 10QBIT's Standard</h3>
+      <p class="muted mt8 small">Build the generic PIH Notion template. Package role definitions, KPIs, AI stacks, and quality gates as an onboarding kit. All new 10QBIT projects start with QDF v1.0 or later. Publish QDF v1.1 based on Chosen Life learnings. 10QBIT positioned as the AI-native delivery benchmark.</p>
+    </div>
+  </div>
+
+  <div class="co reveal">
+    <div class="col">The 10QBIT Standard — The Bar QDF is Set to Clear</div>
+    <p>When another delivery organisation looks at how 10QBIT runs projects — the Continuous Value Streams model, the PIH with Opportunity Map and Sprint Flight Recorder, the AI-instrumented sprint cycle, the 15-role taxonomy, the AI governance layer with health data protections, the three-layer metric system, the versioned methodology — they should feel immediately behind. Not eventually. Starting with Chosen Life. Starting now.</p>
+  </div>
+</div>
+</section>
+
+<footer>
+  <div class="fl">10QBIT TECHNOLOGIES — QUANTUM DELIVERY FRAMEWORK</div>
+  <div class="fr">QDF v1.0 · Chosen Life · Club Health Physiotherapy · April 2026 · Confidential — First Publication</div>
+</footer>
+
+<script>
+/* ── Progress bar ── */
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement.scrollTop;
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  prog.style.width=(s/h*100)+'%';
+});
+
+/* ── Nav scroll state ── */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>60);
+});
+
+/* ── Scroll reveal ── */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ── Card grid stagger ── */
+document.querySelectorAll('.cg2 .card, .cg3 .card, .cg3 .rc, .cg2 .rc, .cg4 .card').forEach((c,i)=>{
+  c.style.transitionDelay=(i%4*0.07)+'s';
+});
+document.querySelectorAll('.sprint-ring .sr-item').forEach((c,i)=>{
+  c.style.transitionDelay=(i*0.06)+'s';
+});
+
+/* ── Lifecycle accordion ── */
+document.querySelectorAll('.ld-h').forEach(h=>{
+  h.addEventListener('click',()=>{
+    const body=h.nextElementSibling;
+    const isOpen=h.classList.contains('open');
+    h.classList.toggle('open',!isOpen);
+    body.classList.toggle('open',!isOpen);
+  });
+});
+
+/* ── Smooth active nav ── */
+const sections=document.querySelectorAll('section[id], div[id="top"]');
+const navLinks=document.querySelectorAll('.nl a');
+const observerNav=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      navLinks.forEach(l=>l.style.color='');
+      const active=document.querySelector(`.nl a[href="#${e.target.id}"]`);
+      if(active)active.style.color='var(--teal)';
+    }
+  });
+},{threshold:.3});
+sections.forEach(s=>observerNav.observe(s));
+</script>
+</body>
+</html>
